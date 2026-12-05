@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1066 130" width="1066" height="130" fill="none" role="img" aria-label="Fundo animado do banner do curso UniConab com curvas topográficas, aerogeradores girando e nuvens em movimento">
+  <title>Fundo animado – Encontro 1 | UniConab</title>
+  <defs>
+    <!-- Deep Conab Blue sky aligned to Peça 1 (#013863) -->
+    <linearGradient id="heroSky" x1="0" y1="0" x2="1066" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#013863" />
+      <stop offset="66%" stop-color="#012B4E" />
+      <stop offset="100%" stop-color="#044475" />
+    </linearGradient>
+
+    <!-- Subtle top-left atmospheric depth -->
+    <radialGradient id="skyDepthLeft" cx="180" cy="10" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E5E9C" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#013863" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Right-side green renewable radiance (Peça 1 green #478F27) -->
+    <radialGradient id="greenRadiance" cx="1002" cy="70" r="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#478F27" stop-opacity="0.38" />
+      <stop offset="56%" stop-color="#478F27" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#478F27" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Organic leaf-curve right-corner shape echoing Peça 1 -->
+    <linearGradient id="organicPanelGrad" x1="820" y1="0" x2="1066" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#064D82" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#2B5515" stop-opacity="0.36" />
+    </linearGradient>
+
+    <!-- Soft cloud vertical gradients -->
+    <linearGradient id="cloudFarFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DCEFFF" stop-opacity="0.90" />
+      <stop offset="100%" stop-color="#8FC2F0" stop-opacity="0.12" />
+    </linearGradient>
+
+    <linearGradient id="cloudNearFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94" />
+      <stop offset="100%" stop-color="#B8DEFF" stop-opacity="0.16" />
+    </linearGradient>
+
+    <!-- Horizontal contrast-safe mask: keeps left 70% calm for text, lets clouds bloom near turbines -->
+    <linearGradient id="cloudContrastMaskGrad" x1="0" y1="0" x2="1066" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.36" />
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.44" />
+      <stop offset="74%" stop-color="#FFFFFF" stop-opacity="0.80" />
+      <stop offset="92%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.84" />
+    </linearGradient>
+
+    <mask id="cloudContrastMask">
+      <rect width="1066" height="130" fill="url(#cloudContrastMaskGrad)" />
+    </mask>
+
+    <!-- Sculpted wind turbine tower & blade shading -->
+    <linearGradient id="towerGrad" x1="-3" y1="0" x2="3" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#EAF4FC" />
+      <stop offset="100%" stop-color="#B9D5EE" />
+    </linearGradient>
+
+    <linearGradient id="bladeGrad" x1="0" y1="-36" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#DCEEFB" stop-opacity="0.90" />
+    </linearGradient>
+
+    <!-- Opaque Peça 1 green hills (#478F27 & #2B5515) anchoring turbine masts cleanly -->
+    <linearGradient id="hillBackGrad" x1="876" y1="76" x2="1066" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#478F27" />
+      <stop offset="100%" stop-color="#2B5515" />
+    </linearGradient>
+
+    <linearGradient id="hillFrontGrad" x1="944" y1="95" x2="1066" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6BB846" />
+      <stop offset="100%" stop-color="#3D7E20" />
+    </linearGradient>
+
+    <!-- Breeze ribbon gradient -->
+    <linearGradient id="breezeGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8EE068" stop-opacity="0" />
+      <stop offset="45%" stop-color="#C8F2B3" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Precision aerodynamic turbine blade anchored at hub (0,0) -->
+    <path id="turbineBlade" d="M-1.5 0 L-2.6 -29.5 C-2.4 -34.2, -0.5 -36.5, 0.9 -35.8 C2.0 -35.2, 2.3 -32.0, 2.1 -27.5 L1.5 0 Z" />
+
+    <!-- Far cloud tile (533px wide = exact 1/2 banner width for seamless 12s loop) -->
+    <g id="farCloudTile">
+      <path d="M26 37 H116 C121 37, 124 33, 122 29 C120 25, 115 24, 111 25 C109 17, 100 12, 91 14 C86 8, 74 7, 67 13 C61 11, 53 15, 51 22 C46 21, 41 24, 40 29 C35 28, 29 30, 26 37 Z" fill="url(#cloudFarFill)" opacity="0.21" />
+      <path d="M204 54 H278 C282 54, 285 50, 283 47 C281 44, 277 43, 273 44 C271 38, 263 34, 256 36 C251 30, 241 30, 236 36 C230 35, 224 38, 222 43 C216 42, 208 46, 204 54 Z" fill="url(#cloudFarFill)" opacity="0.17" />
+      <path d="M358 31 H464 C470 31, 474 27, 471 22 C469 18, 463 17, 458 19 C455 11, 445 6, 435 9 C429 3, 417 2, 410 8 C403 7, 395 11, 393 17 C387 16, 381 19, 379 24 C372 23, 363 25, 358 31 Z" fill="url(#cloudFarFill)" opacity="0.22" />
+    </g>
+
+    <!-- Near cloud tile (1066px wide = full banner width for parallax 12s loop) -->
+    <g id="nearCloudTile">
+      <path d="M58 66 H174 C181 66, 185 61, 182 56 C180 51, 173 50, 168 52 C164 41, 152 35, 141 39 C134 31, 119 30, 111 38 C103 36, 94 41, 91 49 C84 48, 77 52, 75 58 C68 57, 61 60, 58 66 Z" fill="url(#cloudNearFill)" opacity="0.19" />
+      <path d="M342 42 H436 C441 42, 445 38, 442 33 C440 29, 435 28, 430 30 C427 22, 418 18, 409 20 C404 14, 393 14, 387 20 C381 19, 374 23, 372 29 C365 28, 358 31, 356 36 C350 35, 345 38, 342 42 Z" fill="url(#cloudNearFill)" opacity="0.16" />
+      <path d="M610 74 H728 C735 74, 739 69, 736 64 C733 59, 726 58, 720 60 C717 50, 705 44, 694 48 C687 40, 673 39, 664 47 C656 46, 648 51, 645 58 C638 57, 631 61, 629 66 C622 65, 614 68, 610 74 Z" fill="url(#cloudNearFill)" opacity="0.21" />
+      <path d="M846 39 H968 C976 39, 980 33, 977 28 C974 23, 967 21, 961 24 C957 13, 945 7, 933 11 C925 3, 910 2, 901 11 C893 9, 883 14, 880 22 C873 21, 865 25, 863 31 C856 30, 849 33, 846 39 Z" fill="url(#cloudNearFill)" opacity="0.25" />
+    </g>
+
+    <clipPath id="bannerClip">
+      <rect width="1066" height="130" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .clouds-far,
+    .clouds-near,
+    .rotor-main,
+    .rotor-far,
+    .aura-pulse,
+    .breeze-a,
+    .breeze-b {
+      will-change: transform, opacity;
+    }
+
+    @keyframes driftFar {
+      from { transform: translateX(-533px); }
+      to   { transform: translateX(0px); }
+    }
+
+    @keyframes driftNear {
+      from { transform: translateX(-1066px); }
+      to   { transform: translateX(0px); }
+    }
+
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes spinFarTurbine {
+      from { transform: rotate(35deg); }
+      to   { transform: rotate(395deg); }
+    }
+
+    @keyframes auraBreath {
+      0%, 100% { opacity: 0.78; transform: scale(1); }
+      50%      { opacity: 1;    transform: scale(1.045); }
+    }
+
+    @keyframes breezeFlowA {
+      0%   { stroke-dashoffset: 260; opacity: 0; }
+      18%  { opacity: 0.55; }
+      72%  { opacity: 0.45; }
+      100% { stroke-dashoffset: -260; opacity: 0; }
+    }
+
+    @keyframes breezeFlowB {
+      0%   { stroke-dashoffset: 220; opacity: 0; }
+      22%  { opacity: 0.42; }
+      76%  { opacity: 0.35; }
+      100% { stroke-dashoffset: -220; opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .clouds-far  { animation: driftFar 12s linear infinite; }
+      .clouds-near { animation: driftNear 12s linear infinite; }
+      .rotor-main  { animation: spinClockwise 6s linear infinite; }
+      .rotor-far   { animation: spinFarTurbine 4s linear infinite; }
+      .aura-pulse  { animation: auraBreath 6s ease-in-out infinite; }
+      .breeze-a    { animation: breezeFlowA 6s linear infinite; }
+      .breeze-b    { animation: breezeFlowB 6s linear -3s infinite; }
+    }
+
+    svg.is-paused * {
+      animation-play-state: paused !important;
+    }
+  </style>
+
+  <g clip-path="url(#bannerClip)">
+    <!-- 1. Deep Conab Blue Sky -->
+    <rect width="1066" height="130" fill="url(#heroSky)" />
+    <rect width="1066" height="130" fill="url(#skyDepthLeft)" />
+
+    <!-- 2. Organic Leaf-Curve Right Panel Echoing Peça 1 Geometry -->
+    <path d="M846 130 C834 62, 876 12, 954 0 L1066 0 L1066 130 Z" fill="url(#organicPanelGrad)" />
+    <path d="M846 130 C834 62, 876 12, 954 0" stroke="#8EE068" stroke-opacity="0.22" stroke-width="1.3" fill="none" />
+
+    <!-- 3. Flowing Organic Topographic Contours (linking directly to Peça 1 IDV) -->
+    <g stroke="#FFFFFF" stroke-opacity="0.075" stroke-width="1.2" stroke-linecap="round" fill="none">
+      <!-- Left subtle terrain contours behind title zone -->
+      <path d="M-12 24 C38 14, 72 34, 114 20 C152 8, 190 22, 234 10" />
+      <path d="M-14 54 C42 42, 80 68, 132 50 C178 34, 212 52, 266 36" />
+      <path d="M-10 92 C48 80, 96 106, 152 88 C202 72, 248 94, 304 78" />
+      <path d="M-12 118 C64 108, 120 124, 186 110 C244 98, 294 116, 356 102" />
+      <!-- Center-right flowing contour loops approaching the renewable stage -->
+      <path d="M584 -8 C606 18, 646 10, 668 32 C690 54, 658 76, 684 96 C708 114, 752 94, 782 116 C800 128, 822 132, 848 134" />
+      <path d="M630 -8 C652 22, 694 12, 718 36 C742 60, 710 82, 738 102 C762 118, 796 102, 828 120" />
+      <path d="M680 -8 C704 24, 748 16, 770 40 C790 62, 766 84, 792 100 C816 114, 842 104, 868 118" />
+      <path d="M736 -8 C758 24, 804 18, 822 44 C838 68, 822 86, 844 98" />
+      <!-- Closed contour accents -->
+      <path d="M718 52 C734 44, 754 52, 750 66 C746 80, 724 84, 714 74 C704 64, 706 58, 718 52 Z" />
+      <path d="M886 16 C904 8, 926 18, 922 32 C918 46, 894 50, 882 40 C870 30, 872 22, 886 16 Z" />
+    </g>
+
+    <!-- 4. Atmospheric Renewable Green Glow -->
+    <g transform="translate(1002, 70)">
+      <g class="aura-pulse">
+        <circle cx="0" cy="0" r="152" fill="url(#greenRadiance)" />
+        <circle cx="0" cy="0" r="92" fill="#478F27" fill-opacity="0.16" />
+      </g>
+    </g>
+
+    <!-- 5. Parallax Drifting Clouds (masked softly over left text area, crisp near turbines) -->
+    <g mask="url(#cloudContrastMask)">
+      <g class="clouds-far">
+        <use href="#farCloudTile" x="0" y="0" />
+        <use href="#farCloudTile" x="533" y="0" />
+        <use href="#farCloudTile" x="1066" y="0" />
+      </g>
+      <g class="clouds-near">
+        <use href="#nearCloudTile" x="0" y="0" />
+        <use href="#nearCloudTile" x="1066" y="0" />
+      </g>
+    </g>
+
+    <!-- 6. Delicate Breeze Flow Ribbons leading into the turbines -->
+    <g fill="none" stroke-linecap="round">
+      <path class="breeze-a" d="M742 54 C795 45, 845 63, 912 52 C956 44, 998 34, 1054 44" stroke="url(#breezeGrad)" stroke-width="1.4" stroke-dasharray="92 168" />
+      <path class="breeze-b" d="M780 79 C835 72, 880 86, 946 74 C986 67, 1022 60, 1062 66" stroke="url(#breezeGrad)" stroke-width="1.15" stroke-dasharray="74 146" />
+    </g>
+
+    <!-- 7. Distant Secondary Wind Turbine (grounded behind hills) -->
+    <g transform="translate(928, 68)" opacity="0.65">
+      <path d="M-1.9 56 L-0.7 0 L0.7 0 L1.9 56 Z" fill="#D8ECFB" />
+      <g transform="scale(0.60)">
+        <g class="rotor-far">
+          <use href="#turbineBlade" fill="#E3F2FD" />
+          <use href="#turbineBlade" fill="#D4E9FA" transform="rotate(120)" />
+          <use href="#turbineBlade" fill="#CEE5F8" transform="rotate(240)" />
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="2.6" fill="#EAF5FE" />
+    </g>
+
+    <!-- 8. Primary Hero Wind Turbine -->
+    <g transform="translate(1001, 52)">
+      <path d="M-2.6 68 L-1.0 0 L1.0 0 L2.6 68 Z" fill="url(#towerGrad)" opacity="0.96" />
+      <g class="rotor-main">
+        <use href="#turbineBlade" fill="url(#bladeGrad)" />
+        <use href="#turbineBlade" fill="url(#bladeGrad)" opacity="0.94" transform="rotate(120)" />
+        <use href="#turbineBlade" fill="url(#bladeGrad)" opacity="0.90" transform="rotate(240)" />
+      </g>
+      <circle cx="0" cy="0" r="4.0" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="1.6" fill="#013863" opacity="0.6" />
+    </g>
+
+    <!-- 9. Layered Peça 1 Conab Green Hills (anchoring both turbine towers seamlessly) -->
+    <path d="M878 130 C922 89, 988 78, 1066 92 L1066 130 Z" fill="url(#hillBackGrad)" />
+    <path d="M910 130 C952 101, 1004 93, 1066 105" stroke="#8EE068" stroke-opacity="0.32" stroke-width="1.4" fill="none" />
+    <path d="M944 130 C984 103, 1028 97, 1066 109 L1066 130 Z" fill="url(#hillFrontGrad)" />
+
+    <!-- Subtle top highlight hairline -->
+    <line x1="0" y1="0.5" x2="1066" y2="0.5" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+  </g>
+</svg>

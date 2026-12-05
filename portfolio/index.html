@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniConab — Mockups de Portfólio · Jornada do Cursista</title>
+  <meta name="description" content="Galeria editorial de mockups em alta resolução (1920×1080) do protótipo interativo UniConab: divulgação no Instagram, login mobile, transição para desktop, Guia do Cursista e Encontro 1 no Moodle." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer base {
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+    }
+
+    :root {
+      --azul-conab: #013863;
+      --azul-profundo: #012544;
+      --azul-suave: #E8F1F7;
+      --azul-borda: #B8CFE0;
+      --verde-conab: #478F27;
+      --verde-aa: #3D7E20;
+      --verde-hover: #2E6218;
+      --verde-escuro: #2B5515;
+      --verde-luminoso: #8EE068;
+      --verde-suave: #E9F3E5;
+      --verde-borda: #B9D9AE;
+      --canvas: #EDF3F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #F6FAF8;
+      --border: #D3DFDA;
+      --ink: #102436;
+      --ink-2: #3B5266;
+      --ink-3: #556C7E;
+      --font-display: 'Myriad Pro', 'Plus Jakarta Sans', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --font-body: 'Myriad Pro', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --shadow-card: 0 18px 42px -18px rgba(1, 40, 72, 0.16), 0 0 0 1px rgba(1, 56, 99, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+    img { max-width: 100%; height: auto; display: block; }
+
+    :focus-visible {
+      outline: 3px solid var(--verde-aa);
+      outline-offset: 2px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border: 1.5px solid var(--azul-conab);
+      border-radius: 7px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--azul-conab);
+      background: #FFFFFF;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--azul-conab);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--verde-suave);
+      color: var(--verde-escuro);
+      border: 1px solid var(--verde-borda);
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--azul-conab);
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-link:hover {
+      background: var(--azul-suave);
+      border-color: var(--azul-borda);
+    }
+
+    .btn-link.is-primary {
+      background: var(--azul-conab);
+      border-color: var(--azul-conab);
+      color: #FFFFFF;
+    }
+
+    .btn-link.is-primary:hover {
+      background: var(--azul-profundo);
+    }
+
+    .btn-link.is-green {
+      background: var(--verde-aa);
+      border-color: var(--verde-aa);
+      color: #FFFFFF;
+    }
+
+    .btn-link.is-green:hover {
+      background: var(--verde-hover);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(135deg, #01203B 0%, #013863 62%, #024675 100%);
+      color: #FFFFFF;
+      border-radius: 24px 64px 24px 24px;
+      padding: 36px 36px 34px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: 0 24px 54px -22px rgba(1, 34, 64, 0.46);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("assets/linhas-territorio-claro.svg") no-repeat right -90px top -60px / 520px auto;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--verde-aa);
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      font-size: 17px;
+      line-height: 1.55;
+      color: rgba(238, 246, 242, 0.90);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Summary Grid (Context / Decisions / Scope) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .summary-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--verde-aa);
+      margin-bottom: 6px;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--azul-conab);
+      margin-bottom: 4px;
+    }
+
+    .summary-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--azul-conab);
+      letter-spacing: -0.015em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    /* Mockup Board Cards */
+    .boards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-bottom: 44px;
+    }
+
+    .board-card {
+      background: var(--surface);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+    }
+
+    .board-media-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: #0F1720;
+      position: relative;
+      text-align: left;
+    }
+
+    .board-media-btn img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .board-zoom-chip {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(1, 37, 68, 0.88);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+
+    .board-card-body {
+      padding: 20px 24px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .board-meta {
+      flex: 1 1 460px;
+      min-width: 0;
+    }
+
+    .board-num {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--verde-aa);
+      margin-bottom: 4px;
+    }
+
+    .board-meta h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--azul-conab);
+    }
+
+    .board-meta p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+
+    .board-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Copy-ready portfolio snippet */
+    .copy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+    }
+
+    .copy-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .copy-box-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: var(--azul-conab);
+    }
+
+    .copy-text-area {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .copy-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--verde-escuro);
+      min-height: 20px;
+    }
+
+    /* Scope & Credits Footer */
+    .limits-box {
+      background: var(--azul-suave);
+      border: 1px solid var(--azul-borda);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .limits-box strong { color: var(--azul-conab); }
+
+    /* Native Lightbox <dialog> (Modern Web Guidance) */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    dialog.lightbox {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 0;
+      width: min(1280px, calc(100vw - 24px));
+      max-height: calc(100svh - 24px);
+      background: #0B141E;
+      color: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog[open].lightbox {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog.lightbox::backdrop {
+      background: rgba(1, 20, 38, 0.80);
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox-head {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      flex: none;
+    }
+
+    .lightbox-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lightbox-btn:hover {
+      background: rgba(255, 255, 255, 0.20);
+    }
+
+    .lightbox-body {
+      padding: 16px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .lightbox-body img {
+      max-height: calc(100svh - 120px);
+      width: auto;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .container {
+        padding: 18px 14px 48px;
+      }
+      .hero {
+        padding: 24px 20px;
+        border-radius: 18px 40px 18px 18px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .board-card-body {
+        padding: 16px;
+      }
+      .board-actions {
+        width: 100%;
+      }
+      .board-actions .btn-link {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="logo-badge" aria-label="Espaço reservado para logotipo">LOGO</span>
+        <span class="brand-title">UniConab · Kit de Mockups</span>
+        <span class="pill-tag">5 pranchas 1920 × 1080 px</span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Ações principais">
+        <a href="#pranchas" class="btn-link">Ver pranchas</a>
+        <a href="#texto-case" class="btn-link">Texto do case</a>
+        <a href="../index.html" class="btn-link is-green">Testar protótipo interativo →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-inner">
+        <span class="hero-kicker">Portfólio UX/UI · Educação Digital</span>
+        <h1 id="heroTitle">Jornada do Cursista UniConab — Pranchas de Mockups</h1>
+        <p>
+          Apresentação editorial composta a partir de capturas reais do protótipo interativo que integra as três peças do curso <strong>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</strong>: divulgação no Instagram (mobile), login institucional com migração automática para desktop, pop-up obrigatório do Guia do Cursista e sala interativa do Encontro 1 no Moodle.
+        </p>
+        <div class="hero-actions">
+          <a href="#pranchas" class="btn-link is-green">Explorar e baixar pranchas (PNG)</a>
+          <a href="../index.html" class="btn-link">Abrir simulação interativa</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumo do estudo de caso">
+      <article class="summary-card">
+        <span class="summary-label">Contexto</span>
+        <strong>3 peças em jornada única</strong>
+        <p>Conecta banner de divulgação (1080×1080), guia em PDF (A4, 3 págs.) e sala Moodle (1366×768) em um fluxo contínuo.</p>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Transição de dispositivo</span>
+        <strong>Mobile → Desktop</strong>
+        <p>Descoberta e login acontecem no smartphone; ao autenticar, a interface migra automaticamente para o desktop do curso.</p>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Conformidade</span>
+        <strong>100% seguro para a banca</strong>
+        <p>Preserva a marcação <code>LOGO</code> em todas as telas, sem uso do logotipo oficial da Conab e sem dados pessoais.</p>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Status real</span>
+        <strong>Protótipo conceitual</strong>
+        <p>Simulação interativa estática (HTML/CSS/JS) para apresentação de portfólio; não representa o Moodle em produção.</p>
+      </article>
+    </section>
+
+    <section id="pranchas" aria-labelledby="pranchasHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="pranchasHeading">Pranchas prontas para portfólio (Behance, Web e Slides)</h2>
+          <p>Todas as composições utilizam capturas reais verificadas do protótipo em 1920 × 1080 px (16:9), sem distorção de perspectiva.</p>
+        </div>
+      </div>
+
+      <div class="boards-list">
+        <!-- Prancha 1 -->
+        <article class="board-card">
+          <button type="button" class="board-media-btn" data-open-lightbox="pranchas/01-capa-jornada-completa.png" data-lightbox-title="Prancha 01 — Capa: Jornada Completa (Mobile → Desktop)">
+            <img src="pranchas/01-capa-jornada-completa.png" alt="Capa do case mostrando o smartphone no Instagram migrando para o desktop do Moodle e a capa do Guia do Cursista" width="1920" height="1080" />
+            <span class="board-zoom-chip">Ampliar prancha</span>
+          </button>
+          <div class="board-card-body">
+            <div class="board-meta">
+              <span class="board-num">Prancha 01 · Capa / Hero (1920 × 1080 px)</span>
+              <h3>Visão geral: do Instagram ao Encontro 1 no Moodle</h3>
+              <p>Ideal para capa de projeto no Behance, card principal do portfólio ou abertura de apresentação. Evidencia a migração Mobile → Desktop e a coesão visual entre as três peças.</p>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-link" data-open-lightbox="pranchas/01-capa-jornada-completa.png" data-lightbox-title="Prancha 01 — Capa: Jornada Completa (Mobile → Desktop)">Ampliar</button>
+              <a href="pranchas/01-capa-jornada-completa.png" download="01-capa-jornada-completa.png" class="btn-link is-primary">Baixar PNG</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prancha 2 -->
+        <article class="board-card">
+          <button type="button" class="board-media-btn" data-open-lightbox="pranchas/02-mobile-descoberta-e-login.png" data-lightbox-title="Prancha 02 — Etapas 1 e 2: Descoberta no Instagram e Login Mobile">
+            <img src="pranchas/02-mobile-descoberta-e-login.png" alt="Dois smartphones lado a lado mostrando a arte de divulgação no Instagram e a tela de login UniConab com notas de UX" width="1920" height="1080" loading="lazy" />
+            <span class="board-zoom-chip">Ampliar prancha</span>
+          </button>
+          <div class="board-card-body">
+            <div class="board-meta">
+              <span class="board-num">Prancha 02 · Mobile (1920 × 1080 px)</span>
+              <h3>Etapas 1 e 2 — Descoberta no Instagram e acesso à plataforma</h3>
+              <p>Detalha a entrada pelo feed simulado <strong>@uniconab_oficial</strong> (com botão <em>Saiba mais</em>) até o login institucional em 1 clique, incluindo miniatura do perfil simulado e justificativas de continuidade visual.</p>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-link" data-open-lightbox="pranchas/02-mobile-descoberta-e-login.png" data-lightbox-title="Prancha 02 — Etapas 1 e 2: Descoberta no Instagram e Login Mobile">Ampliar</button>
+              <a href="pranchas/02-mobile-descoberta-e-login.png" download="02-mobile-descoberta-e-login.png" class="btn-link is-primary">Baixar PNG</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prancha 3 -->
+        <article class="board-card">
+          <button type="button" class="board-media-btn" data-open-lightbox="pranchas/03-desktop-onboarding-guia.png" data-lightbox-title="Prancha 03 — Etapa 3: Pop-up Obrigatório do Guia do Cursista">
+            <img src="pranchas/03-desktop-onboarding-guia.png" alt="Tela desktop exibindo o modal nativo do Guia do Cursista sobre o Moodle desfocado ao lado das 3 páginas A4 do PDF" width="1920" height="1080" loading="lazy" />
+            <span class="board-zoom-chip">Ampliar prancha</span>
+          </button>
+          <div class="board-card-body">
+            <div class="board-meta">
+              <span class="board-num">Prancha 03 · Desktop Onboarding (1920 × 1080 px)</span>
+              <h3>Etapa 3 — Pop-up obrigatório do Guia do Cursista</h3>
+              <p>Mostra o modal nativo <code>&lt;dialog&gt;</code> que aparece imediatamente após a migração para desktop, exibindo as 3 páginas reais do PDF A4 com controle de leitura, ampliação e download direto.</p>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-link" data-open-lightbox="pranchas/03-desktop-onboarding-guia.png" data-lightbox-title="Prancha 03 — Etapa 3: Pop-up Obrigatório do Guia do Cursista">Ampliar</button>
+              <a href="pranchas/03-desktop-onboarding-guia.png" download="03-desktop-onboarding-guia.png" class="btn-link is-primary">Baixar PNG</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prancha 4 -->
+        <article class="board-card">
+          <button type="button" class="board-media-btn" data-open-lightbox="pranchas/04-desktop-moodle-encontro-1.png" data-lightbox-title="Prancha 04 — Etapa 4: Encontro 1 no Moodle Desktop">
+            <img src="pranchas/04-desktop-moodle-encontro-1.png" alt="Interface desktop do Encontro 1 no Moodle com quatro callouts de arquitetura de informação e acessibilidade" width="1920" height="1080" loading="lazy" />
+            <span class="board-zoom-chip">Ampliar prancha</span>
+          </button>
+          <div class="board-card-body">
+            <div class="board-meta">
+              <span class="board-num">Prancha 04 · Desktop AVA (1920 × 1080 px)</span>
+              <h3>Etapa 4 — Encontro 1 no Moodle (1366 × 768)</h3>
+              <p>Destaca a sala do encontro com trilha numerada de 1 a 5, card de progresso (40%), bloco de próxima ação, controle de pausa do cabeçalho vetorial animado e reabertura rápida do guia.</p>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-link" data-open-lightbox="pranchas/04-desktop-moodle-encontro-1.png" data-lightbox-title="Prancha 04 — Etapa 4: Encontro 1 no Moodle Desktop">Ampliar</button>
+              <a href="pranchas/04-desktop-moodle-encontro-1.png" download="04-desktop-moodle-encontro-1.png" class="btn-link is-primary">Baixar PNG</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prancha 5 -->
+        <article class="board-card">
+          <button type="button" class="board-media-btn" data-open-lightbox="pranchas/05-fluxo-arquitetura-4-etapas.png" data-lightbox-title="Prancha 05 — Visão Panorâmica do Fluxo (1 → 2 → 3 → 4)">
+            <img src="pranchas/05-fluxo-arquitetura-4-etapas.png" alt="Mapa horizontal conectando as 4 etapas da jornada do cursista com divisor visual Mobile para Desktop" width="1920" height="1080" loading="lazy" />
+            <span class="board-zoom-chip">Ampliar prancha</span>
+          </button>
+          <div class="board-card-body">
+            <div class="board-meta">
+              <span class="board-num">Prancha 05 · Arquitetura do Fluxo (1920 × 1080 px)</span>
+              <h3>Visão panorâmica da jornada (Etapas 1 a 4)</h3>
+              <p>Sintetiza todo o percurso em uma única lâmina horizontal, marcando o ponto exato de transição Mobile → Desktop e os gatilhos de navegação entre cada tela.</p>
+            </div>
+            <div class="board-actions">
+              <button type="button" class="btn-link" data-open-lightbox="pranchas/05-fluxo-arquitetura-4-etapas.png" data-lightbox-title="Prancha 05 — Visão Panorâmica do Fluxo (1 → 2 → 3 → 4)">Ampliar</button>
+              <a href="pranchas/05-fluxo-arquitetura-4-etapas.png" download="05-fluxo-arquitetura-4-etapas.png" class="btn-link is-primary">Baixar PNG</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="texto-case" class="copy-box" aria-labelledby="copyBoxTitle">
+      <div class="copy-box-head">
+        <div>
+          <h2 id="copyBoxTitle">Texto pronto para apresentar o case (Portfólio / Behance / LinkedIn)</h2>
+          <div id="copyStatus" class="copy-status" aria-live="polite"></div>
+        </div>
+        <button type="button" id="copyCaseBtn" class="btn-link is-primary">Copiar texto</button>
+      </div>
+      <div id="caseCopyText" class="copy-text-area">Para conectar as três peças desenvolvidas para o curso on-line "Mercados de Carbono, Energias Renováveis e Agricultura Familiar" (UniConab), projetei um protótipo interativo conceitual simulando a jornada completa do cursista — da descoberta no smartphone ao estudo no Moodle em desktop.
+
+Fluxo navegável em 4 etapas:
+1. Divulgação (Mobile): visualização do banner quadrado (1080 × 1080 px) em feed simulado de Instagram com botão "Saiba mais".
+2. Login (Mobile → Desktop): acesso institucional com a mesma identidade visual e migração automática para o formato desktop ao clicar em "Acessar o curso".
+3. Onboarding obrigatório (Desktop): exibição do Guia do Cursista (PDF A4, 3 páginas) em modal nativo antes da primeira interação na sala, com leitura paginada e download.
+4. Encontro 1 no Moodle (Desktop): interface interativa (1366 × 768 px) com trilha orientada de 1 a 5, acompanhamento visual de progresso (40%), controle de pausa na animação do cabeçalho e atalho permanente para o guia.
+
+Nota de escopo e marca: trata-se de um protótipo interativo conceitual (HTML/CSS/JS estático) desenvolvido para demonstração de experiência, não do ambiente Moodle em produção. Conforme o briefing, utiliza a marcação reservada LOGO sem o logotipo oficial da Conab.</div>
+    </section>
+
+    <footer class="limits-box">
+      <strong>Transparência e créditos das imagens:</strong> Painéis solares (Banner e Capa do Guia) por Kelly / Pexels · Agricultura familiar (Página 2 do Guia) por Kindel Media / Pexels · Curvas topográficas, ícones e grafismos vetoriais autorais. Mockups compostos com capturas reais do protótipo por <strong>Thalisson Cruz</strong>.
+    </footer>
+  </main>
+
+  <!-- Lightbox nativo <dialog> -->
+  <dialog id="boardLightbox" class="lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-head">
+      <h1 id="lightboxTitle">Visualização da prancha</h1>
+      <div class="lightbox-actions">
+        <a id="lightboxDownload" href="#" download class="lightbox-btn">Baixar PNG</a>
+        <form method="dialog" style="margin:0;">
+          <button type="submit" class="lightbox-btn" autofocus>Fechar</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const dialog = document.getElementById('boardLightbox');
+      const img = document.getElementById('lightboxImg');
+      const title = document.getElementById('lightboxTitle');
+      const download = document.getElementById('lightboxDownload');
+
+      document.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.dataset.openLightbox;
+          const label = btn.dataset.lightboxTitle || 'Visualização da prancha';
+          img.src = src;
+          img.alt = label;
+          title.textContent = label;
+          download.href = src;
+          download.download = src.split('/').pop();
+          dialog.showModal();
+        });
+      });
+
+      dialog.addEventListener('close', () => {
+        dialog.returnValue = '';
+      });
+
+      // Fallback de light-dismiss para navegadores sem suporte a closedby="any" (Modern Web Guidance)
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, d) => {
+          const r = d.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+
+      // Copy case text
+      const copyBtn = document.getElementById('copyCaseBtn');
+      const copyStatus = document.getElementById('copyStatus');
+      const copyText = document.getElementById('caseCopyText');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(copyText.textContent.trim());
+          copyStatus.textContent = 'Texto copiado para a área de transferência.';
+        } catch {
+          copyStatus.textContent = 'Selecione e copie o texto abaixo manualmente.';
+        }
+        window.setTimeout(() => { copyStatus.textContent = ''; }, 3000);
+      });
+    })();
+  </script>
+</body>
+</html>

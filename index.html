@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniConab — Protótipo Interativo · Jornada do Cursista</title>
+  <meta name="description" content="Protótipo interativo da jornada ponta a ponta do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar (UniConab): divulgação no Instagram, login, Guia do Cursista e Encontro 1 no Moodle." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer base {
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+    }
+
+    :root {
+      /* Identidade Visual Unificada — UniConab */
+      --azul-conab: #013863;
+      --azul-profundo: #012848;
+      --azul-medio: #044475;
+      --azul-suave: #E8F1F7;
+      --azul-borda: #B8CFE0;
+
+      --verde-conab: #478F27;
+      --verde-aa: #3D7E20;
+      --verde-hover: #2E6218;
+      --verde-escuro: #2B5515;
+      --verde-luminoso: #8EE068;
+      --verde-suave: #E9F3E5;
+      --verde-borda: #B9D9AE;
+
+      --canvas: #EDF3F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #F6FAF8;
+      --border: #D3DFDA;
+      --ink: #102436;
+      --ink-2: #3B5266;
+      --ink-3: #556C7E;
+
+      /* Instagram Dark UI (baseado nos prints reais) */
+      --ig-bg: #000000;
+      --ig-surface: #0C1014;
+      --ig-elevated: #1A2027;
+      --ig-border: rgba(255, 255, 255, 0.12);
+      --ig-ink: #F5F5F5;
+      --ig-muted: #A8B0BA;
+      --ig-blue: #0095F6;
+      --ig-accent: #4A5DF9;
+      --ig-red: #FF3040;
+
+      --font-display: 'Myriad Pro', 'Plus Jakarta Sans', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --font-body: 'Myriad Pro', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+      --shadow-phone: 0 32px 72px -18px rgba(1, 40, 72, 0.34), 0 0 0 1px rgba(16, 36, 54, 0.14);
+      --shadow-desktop: 0 28px 70px -18px rgba(1, 40, 72, 0.24), 0 0 0 1px rgba(16, 36, 54, 0.12);
+      --shadow-modal: 0 30px 76px -14px rgba(1, 24, 46, 0.45);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(71, 143, 39, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(1, 56, 99, 0.10) 0%, transparent 42%);
+      background-attachment: fixed;
+    }
+
+    body.capture-mode .presenter-bar,
+    body.capture-mode .stage-footer,
+    body.capture-mode .stage-caption {
+      display: none !important;
+    }
+
+    body.capture-mode .stage {
+      padding: 18px 16px;
+      min-height: 100svh;
+    }
+
+    a { color: inherit; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--verde-aa);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       1. BARRA DO APRESENTADOR (TOPO)
+       ========================================================= */
+    .presenter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(1, 40, 72, 0.05);
+    }
+
+    .presenter-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .presenter-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border: 1.5px solid var(--azul-conab);
+      border-radius: 7px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--azul-conab);
+      background: #FFFFFF;
+      line-height: 1;
+      flex: none;
+    }
+
+    .presenter-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .presenter-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--azul-conab);
+      white-space: nowrap;
+    }
+
+    .sim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--verde-escuro);
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borda);
+      padding: 3px 10px;
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    .sim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--verde-aa);
+    }
+
+    /* Stepper de 4 etapas */
+    .journey-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .step-btn:hover {
+      background: #FFFFFF;
+      color: var(--azul-conab);
+    }
+
+    .step-btn[aria-current="step"] {
+      background: var(--azul-conab);
+      color: #FFFFFF;
+      border-color: var(--azul-conab);
+      box-shadow: 0 2px 6px rgba(1, 56, 99, 0.18);
+    }
+
+    .step-btn.is-done:not([aria-current="step"]) {
+      color: var(--verde-escuro);
+      background: var(--verde-suave);
+      border-color: var(--verde-borda);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(1, 56, 99, 0.10);
+      color: var(--azul-conab);
+    }
+
+    .step-btn[aria-current="step"] .step-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .step-btn.is-done:not([aria-current="step"]) .step-num {
+      background: var(--verde-aa);
+      color: #FFFFFF;
+    }
+
+    .step-device-tag {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .presenter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--azul-suave);
+      color: var(--azul-conab);
+      border: 1px solid var(--azul-borda);
+      white-space: nowrap;
+    }
+
+    .device-indicator.is-desktop {
+      background: var(--verde-suave);
+      color: var(--verde-escuro);
+      border-color: var(--verde-borda);
+    }
+
+    .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--azul-suave);
+      border-color: var(--azul-borda);
+      color: var(--azul-conab);
+    }
+
+    /* =========================================================
+       2. PALCO PRINCIPAL E TRANSIÇÃO MOBILE → DESKTOP
+       ========================================================= */
+    .stage {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 20px 32px;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .stage-bg-topo {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      background:
+        url("assets/linhas-territorio-suave.svg") no-repeat right -60px top -40px / 520px auto,
+        url("assets/linhas-territorio-suave.svg") no-repeat left -80px bottom -80px / 480px auto;
+    }
+
+    /* Banner de contexto discreto acima do dispositivo */
+    .stage-caption {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      text-align: center;
+      max-width: 780px;
+    }
+
+    .stage-caption-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .stage-caption-text strong {
+      color: var(--azul-conab);
+    }
+
+    /* Container do dispositivo que faz morph Mobile → Desktop */
+    .device-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .device-frame {
+        transition:
+          max-width 480ms var(--ease-out),
+          border-radius 480ms var(--ease-out),
+          box-shadow 480ms var(--ease-out);
+      }
+    }
+
+    /* =========================================================
+       3. MOLDURA SMARTPHONE (ETAPAS 1 E 2)
+       ========================================================= */
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      background: #14181E;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: var(--shadow-phone);
+      position: relative;
+    }
+
+    .phone-screen {
+      background: var(--ig-bg);
+      border-radius: 34px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+      max-height: 820px;
+      position: relative;
+      font-family: var(--font-ui);
+    }
+
+    /* Barra de status Android/Smartphone (inspirada no print real) */
+    .phone-statusbar {
+      height: 36px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: #000000;
+      flex: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .phone-statusbar.is-light {
+      background: #013863;
+      color: #FFFFFF;
+    }
+
+    .phone-camera-dot {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1D2228;
+      box-shadow: inset 0 0 0 2px #0B0E12;
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .battery-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================
+       3A. ETAPA 1 — INSTAGRAM SIMULADO (100% SEGURO COM LOGO)
+       ========================================================= */
+    .ig-app {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--ig-bg);
+      color: var(--ig-ink);
+      min-height: 0;
+    }
+
+    .ig-topbar {
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--ig-border);
+      background: #000000;
+      flex: none;
+    }
+
+    .ig-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ig-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ig-ink);
+      padding: 0;
+    }
+
+    .ig-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .ig-screen-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .ig-follow-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--ig-elevated);
+      color: var(--ig-ink);
+      min-height: 32px;
+      transition: background-color 150ms ease;
+    }
+
+    .ig-follow-btn[aria-pressed="false"] {
+      background: var(--ig-accent);
+      color: #FFFFFF;
+    }
+
+    .ig-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #2C3440 transparent;
+    }
+
+    /* Post View */
+    .ig-post-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ig-author-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      text-align: left;
+    }
+
+    .ig-avatar-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .ig-avatar-ring.is-lg {
+      width: 78px;
+      height: 78px;
+      padding: 3px;
+    }
+
+    .ig-avatar-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #013863 0%, #012848 100%);
+      border: 2px solid #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .ig-avatar-core .av-logo {
+      font-size: 7.5px;
+      letter-spacing: 0.14em;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 3px;
+      padding: 2px 3px;
+    }
+
+    .ig-avatar-ring.is-lg .av-logo {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border-width: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .ig-avatar-ring.is-lg .av-sub {
+      font-size: 9px;
+      color: var(--verde-luminoso);
+      letter-spacing: 0.04em;
+    }
+
+    .ig-author-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .ig-handle-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ig-ink);
+    }
+
+    .ig-verified {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+
+    .ig-sub-meta {
+      font-size: 11px;
+      color: var(--ig-muted);
+    }
+
+    .ig-media-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0D1620;
+      overflow: hidden;
+    }
+
+    .ig-media-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Barra CTA "Saiba mais" — Padrão real de divulgação Instagram */
+    .ig-cta-bar {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      background: linear-gradient(90deg, #013863 0%, #05508A 65%, #3D7E20 100%);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      position: relative;
+      transition: filter 160ms ease, transform 160ms ease;
+    }
+
+    .ig-cta-bar:hover {
+      filter: brightness(1.08);
+    }
+
+    .ig-cta-bar:active {
+      transform: scale(0.992);
+    }
+
+    .ig-cta-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .ig-cta-label {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .ig-cta-domain {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .ig-cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      flex: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ig-cta-pill {
+        animation: ctaPulse 2.4s ease-in-out infinite;
+      }
+      @keyframes ctaPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(142, 224, 104, 0.45); }
+        50% { box-shadow: 0 0 0 7px rgba(142, 224, 104, 0); }
+      }
+    }
+
+    /* Ações do post */
+    .ig-actions {
+      padding: 10px 14px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ig-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ig-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 0;
+      background: transparent;
+      color: var(--ig-ink);
+      padding: 4px 2px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ig-action-btn.is-liked {
+      color: var(--ig-red);
+    }
+
+    .ig-action-btn.is-saved {
+      color: var(--verde-luminoso);
+    }
+
+    .ig-caption-block {
+      padding: 2px 14px 18px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ig-ink);
+    }
+
+    .ig-likes-line {
+      margin: 0 0 5px;
+      font-size: 12.5px;
+      color: var(--ig-ink);
+    }
+
+    .ig-caption-text {
+      margin: 0 0 6px;
+      color: #EAECEF;
+    }
+
+    .ig-more-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ig-muted);
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ig-time {
+      font-size: 11px;
+      color: var(--ig-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Sub-view Perfil do Instagram (inspirado nos prints 1 e 2, 100% LOGO) */
+    .ig-profile-body {
+      padding: 14px;
+    }
+
+    .ig-profile-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .ig-stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ig-stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ig-ink);
+    }
+
+    .ig-stat span {
+      font-size: 11.5px;
+      color: var(--ig-muted);
+    }
+
+    .ig-bio {
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .ig-bio-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+
+    .ig-bio-link {
+      color: #8FC8FF;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .ig-profile-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ig-prof-btn {
+      border: 0;
+      border-radius: 8px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--ig-elevated);
+      color: var(--ig-ink);
+    }
+
+    .ig-prof-btn.is-primary {
+      background: var(--ig-accent);
+      color: #FFFFFF;
+    }
+
+    .ig-grid-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--ig-border);
+      border-bottom: 1px solid var(--ig-border);
+    }
+
+    .ig-grid-tab {
+      padding: 10px 0;
+      display: flex;
+      justify-content: center;
+      color: var(--ig-muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .ig-grid-tab.is-active {
+      color: #FFFFFF;
+      border-bottom-color: #FFFFFF;
+    }
+
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .ig-grid-item {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      border: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #102436;
+      color: #FFFFFF;
+      text-align: left;
+    }
+
+    .ig-grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ig-grid-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: var(--verde-aa);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .ig-grid-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 700;
+      background: linear-gradient(160deg, #013863 0%, #01203B 100%);
+    }
+
+    .ig-grid-placeholder.is-green {
+      background: linear-gradient(160deg, #2B5515 0%, #17350B 100%);
+    }
+
+    .ig-grid-placeholder span {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--verde-luminoso);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Barra inferior do smartphone */
+    .phone-home-bar {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      flex: none;
+    }
+
+    .phone-home-bar.is-light {
+      background: #F0F5F3;
+    }
+
+    .phone-home-indicator {
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .phone-home-bar.is-light .phone-home-indicator {
+      background: rgba(16, 36, 54, 0.22);
+    }
+
+    /* =========================================================
+       3B. ETAPA 2 — LOGIN DO CURSO (NO SMARTPHONE → MIGRA DESKTOP)
+       ========================================================= */
+    .mobile-browser {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      background: #F0F5F3;
+      color: var(--ink);
+      min-height: 0;
+      font-family: var(--font-body);
+    }
+
+    .mobile-urlbar {
+      background: #012848;
+      color: #FFFFFF;
+      padding: 8px 12px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .mobile-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      flex: none;
+    }
+
+    .mobile-back-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .url-pill {
+      flex: 1;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .login-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 16px 20px;
+      background:
+        url("assets/linhas-territorio-suave.svg") no-repeat right -40px top -20px / 220px auto,
+        #F0F5F3;
+    }
+
+    .login-hero-card {
+      background: linear-gradient(135deg, #013863 0%, #012848 100%);
+      color: #FFFFFF;
+      border-radius: 16px 34px 16px 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 4px solid var(--verde-conab);
+    }
+
+    .login-hero-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .logo-badge-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      border-radius: 7px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #FFFFFF;
+    }
+
+    .login-course-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--verde-aa);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .login-hero-card h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.24;
+      font-weight: 700;
+    }
+
+    .login-hero-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .login-form-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 20px -12px rgba(1, 40, 72, 0.16);
+    }
+
+    .login-form-title {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--azul-conab);
+    }
+
+    .login-form-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+
+    .demo-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borda);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.38;
+      color: var(--verde-escuro);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .field-input:focus {
+      background: #FFFFFF;
+      border-color: var(--azul-conab);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(1, 56, 99, 0.12);
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--verde-aa);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      box-shadow: 0 6px 18px -6px rgba(46, 98, 24, 0.48);
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+
+    .login-submit-btn:hover {
+      background: var(--verde-hover);
+    }
+
+    .login-submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .desktop-handoff-note {
+      margin: 10px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-3);
+      text-align: center;
+    }
+
+    .login-support {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .login-support a {
+      color: var(--azul-conab);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       4. TRANSIÇÃO MOBILE → DESKTOP (OVERLAY RÁPIDO)
+       ========================================================= */
+    .handoff-toast {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(1, 40, 72, 0.68);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .handoff-card {
+      background: #FFFFFF;
+      border: 1px solid var(--azul-borda);
+      border-radius: 18px;
+      padding: 22px 26px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .handoff-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--azul-conab);
+      background: var(--azul-suave);
+      padding: 10px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .handoff-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--azul-conab);
+    }
+
+    .handoff-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* =========================================================
+       5. MOLDURA DESKTOP BROWSER (ETAPAS 3 E 4)
+       ========================================================= */
+    .desktop-frame {
+      width: 100%;
+      max-width: 1366px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-desktop);
+      border: 1px solid #C8D6D0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-chrome {
+      height: 44px;
+      background: #F4F7F6;
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+    }
+
+    .window-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .window-dots .dot-r { background: #FF5F57; }
+    .window-dots .dot-y { background: #FEBC2E; }
+    .window-dots .dot-g { background: #28C840; }
+
+    .browser-url {
+      flex: 1;
+      max-width: 580px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 28px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .browser-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .browser-guide-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--verde-borda);
+      background: var(--verde-suave);
+      color: var(--verde-escuro);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 30px;
+    }
+
+    .browser-guide-btn:hover {
+      background: #DCEFD5;
+    }
+
+    .desktop-viewport {
+      position: relative;
+      width: 100%;
+      height: 768px;
+      min-height: 620px;
+      background: #F2F6F4;
+    }
+
+    .moodle-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #F2F6F4;
+    }
+
+    /* =========================================================
+       6. ETAPA 3 — POP-UP NATIVO (<dialog>) DO GUIA DO CURSISTA
+       Seguindo Modern Web Guidance (dialog + motion)
+       ========================================================= */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    dialog.guide-modal {
+      border: 1px solid rgba(1, 56, 99, 0.22);
+      padding: 0;
+      border-radius: 20px;
+      width: min(1060px, calc(100vw - 28px));
+      max-height: calc(100svh - 32px);
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    dialog[open].guide-modal {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog.guide-modal::backdrop {
+      background: rgba(1, 28, 52, 0.64);
+      backdrop-filter: blur(5px);
+    }
+
+    .guide-modal-head {
+      background: linear-gradient(125deg, #013863 0%, #012848 100%);
+      color: #FFFFFF;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 3px solid var(--verde-conab);
+      flex: none;
+    }
+
+    .guide-head-left {
+      min-width: 0;
+    }
+
+    .guide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--verde-aa);
+      color: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .guide-modal-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+
+    .guide-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .btn-pdf-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-pdf-download:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .guide-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      background: #EDF3F0;
+    }
+
+    .guide-sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-sidebar-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      margin: 0 0 2px;
+    }
+
+    .page-thumb-btn {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      text-align: left;
+      color: var(--ink);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .page-thumb-btn:hover {
+      border-color: var(--azul-borda);
+      background: var(--azul-suave);
+    }
+
+    .page-thumb-btn[aria-current="page"] {
+      border-color: var(--azul-conab);
+      background: var(--azul-suave);
+      box-shadow: 0 0 0 2px rgba(1, 56, 99, 0.12);
+    }
+
+    .page-thumb-img {
+      width: 54px;
+      aspect-ratio: 210 / 297;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .page-thumb-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--azul-conab);
+      margin-bottom: 2px;
+    }
+
+    .page-thumb-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      line-height: 1.3;
+    }
+
+    .page-seen-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--verde-escuro);
+      background: var(--verde-suave);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .guide-quick-summary {
+      margin-top: auto;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .guide-quick-summary strong {
+      color: var(--azul-conab);
+    }
+
+    .guide-quick-summary a {
+      color: var(--azul-conab);
+      font-weight: 700;
+    }
+
+    .guide-viewer {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .guide-viewer-toolbar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .viewer-page-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--azul-conab);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .viewer-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-viewer-mini {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn-viewer-mini:hover:not(:disabled) {
+      border-color: var(--azul-conab);
+      color: var(--azul-conab);
+    }
+
+    .btn-viewer-mini:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .guide-page-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .guide-page-img {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 14px 34px -12px rgba(1, 40, 72, 0.28), 0 0 0 1px rgba(1, 40, 72, 0.08);
+      background: #FFFFFF;
+      transition: max-width 200ms var(--ease-out);
+    }
+
+    .guide-page-img.is-zoomed {
+      max-width: 720px;
+    }
+
+    .guide-modal-foot {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: none;
+    }
+
+    .guide-foot-note {
+      font-size: 13px;
+      color: var(--ink-2);
+      min-height: 20px;
+    }
+
+    .guide-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-primary-guide {
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--azul-conab);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary-guide:hover {
+      background: var(--azul-profundo);
+    }
+
+    .btn-primary-guide.is-ready {
+      background: var(--verde-aa);
+    }
+
+    .btn-primary-guide.is-ready:hover {
+      background: var(--verde-hover);
+    }
+
+    /* =========================================================
+       7. RODAPÉ DISCRETO DO PROTÓTIPO
+       ========================================================= */
+    .stage-footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.84);
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .stage-footer strong {
+      color: var(--azul-conab);
+    }
+
+    /* =========================================================
+       8. RESPONSIVIDADE (360px – 1440px, SEM SCROLL HORIZONTAL)
+       ========================================================= */
+    @media (max-width: 960px) {
+      .presenter-inner {
+        padding: 10px 12px;
+      }
+
+      .step-device-tag {
+        display: none;
+      }
+
+      .guide-modal-body {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px 12px;
+      }
+
+      .guide-sidebar-label,
+      .guide-quick-summary {
+        display: none;
+      }
+
+      .page-thumb-btn {
+        flex: 0 0 180px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .presenter-inner {
+        padding: 10px 10px;
+        gap: 8px;
+      }
+
+      .presenter-brand {
+        width: 100%;
+      }
+
+      .sim-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+
+      .journey-nav {
+        width: 100%;
+      }
+
+      .presenter-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .stage {
+        padding: 12px 10px 20px;
+      }
+
+      .stage-caption {
+        width: 100%;
+        padding: 0 4px;
+      }
+
+      .phone-frame {
+        max-width: 100%;
+        border-radius: 22px;
+        padding: 6px;
+      }
+
+      .phone-screen {
+        border-radius: 16px;
+        min-height: 660px;
+        max-height: none;
+      }
+
+      .desktop-viewport {
+        height: 76svh;
+        min-height: 540px;
+      }
+
+      .guide-modal-head {
+        padding: 12px 14px;
+      }
+
+      .guide-modal-head h1 {
+        font-size: 16px;
+      }
+
+      .guide-modal-foot {
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-bg-topo" aria-hidden="true"></div>
+
+  <!-- Barra do apresentador / avaliador -->
+  <header class="presenter-bar">
+    <div class="presenter-inner">
+      <div class="presenter-brand">
+        <span class="logo-badge" aria-label="Espaço reservado para logotipo">LOGO</span>
+        <div class="presenter-title-wrap">
+          <span class="presenter-title">UniConab</span>
+          <span class="sim-pill">
+            <span class="sim-dot" aria-hidden="true"></span>
+            Protótipo interativo · Simulação de jornada
+          </span>
+        </div>
+      </div>
+
+      <nav class="journey-nav" aria-label="Etapas do fluxo interativo">
+        <button type="button" class="step-btn" data-go-step="1" aria-current="step">
+          <span class="step-num">1</span>
+          <span>Divulgação</span>
+          <span class="step-device-tag">(Mobile)</span>
+        </button>
+        <button type="button" class="step-btn" data-go-step="2">
+          <span class="step-num">2</span>
+          <span>Login</span>
+          <span class="step-device-tag">(Mobile)</span>
+        </button>
+        <button type="button" class="step-btn" data-go-step="3">
+          <span class="step-num">3</span>
+          <span>Guia do Cursista</span>
+          <span class="step-device-tag">(Desktop)</span>
+        </button>
+        <button type="button" class="step-btn" data-go-step="4">
+          <span class="step-num">4</span>
+          <span>Encontro 1</span>
+          <span class="step-device-tag">(Moodle)</span>
+        </button>
+      </nav>
+
+      <div class="presenter-actions">
+        <span id="deviceIndicator" class="device-indicator" aria-live="polite">
+          Smartphone · Mobile
+        </span>
+        <button type="button" id="restartBtn" class="btn-reset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Reiniciar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Palco principal -->
+  <main class="stage">
+    <div class="stage-caption">
+      <p id="stageCaptionText" class="stage-caption-text">
+        <strong>Etapa 1 de 4 · Descoberta no Instagram:</strong> toque em <strong>Saiba mais</strong> abaixo da arte para acessar a página de login do curso.
+      </p>
+    </div>
+
+    <div class="device-shell">
+      <!-- ===================================================
+           MOLDURA SMARTPHONE (ETAPAS 1 E 2)
+           =================================================== -->
+      <section id="mobileDevice" class="phone-frame device-frame" aria-label="Simulação em smartphone">
+        <div class="phone-screen">
+          <div id="phoneStatusBar" class="phone-statusbar" aria-hidden="true">
+            <span>18:49</span>
+            <span class="phone-camera-dot"></span>
+            <span class="status-icons">
+              <span>5G</span>
+              <span class="battery-pill">84%</span>
+            </span>
+          </div>
+
+          <!-- ETAPA 1: INSTAGRAM -->
+          <div id="stepInstagram" class="ig-app">
+            <!-- Sub-view 1A: Post de divulgação (inicial) -->
+            <div id="igPostView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+              <div class="ig-topbar">
+                <div class="ig-topbar-left">
+                  <button type="button" id="openProfileFromBack" class="ig-icon-btn" aria-label="Ver perfil @uniconab_oficial">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="19" y1="12" x2="5" y2="12"></line>
+                      <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                  </button>
+                  <span class="ig-screen-title">Posts</span>
+                </div>
+                <button type="button" id="igFollowBtn" class="ig-follow-btn" aria-pressed="true">Seguindo</button>
+              </div>
+
+              <div class="ig-scroll">
+                <article aria-label="Publicação de divulgação do curso UniConab">
+                  <div class="ig-post-header">
+                    <button type="button" id="openProfileFromAuthor" class="ig-author-btn" aria-label="Abrir perfil simulado @uniconab_oficial">
+                      <span class="ig-avatar-ring" aria-hidden="true">
+                        <span class="ig-avatar-core">
+                          <span class="av-logo">LOGO</span>
+                        </span>
+                      </span>
+                      <span class="ig-author-meta">
+                        <span class="ig-handle-row">
+                          <span>uniconab_oficial</span>
+                          <svg class="ig-verified" viewBox="0 0 24 24" fill="#0095F6" aria-label="Conta institucional verificada">
+                            <path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.5-1.1 3 1.1 3-2.8 1.5-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.5 1.1-3-1.1-3 2.8-1.5.9-3.1 3.2.3L12 2zm-1.1 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.7-1.7-1.4 1.4 3.1 3.1z"/>
+                          </svg>
+                        </span>
+                        <span class="ig-sub-meta">Educação Corporativa · Ambiente simulado</span>
+                      </span>
+                    </button>
+
+                    <button type="button" class="ig-icon-btn" aria-label="Opções da publicação" title="Publicação simulada para protótipo">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="2"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <circle cx="19" cy="12" r="2"></circle>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Arte oficial Peça 1 (1080 × 1080 px) -->
+                  <div class="ig-media-wrap">
+                    <img
+                      src="assets/ThalissonCruz_banner.png"
+                      alt="Banner do curso on-line Mercados de Carbono, Energias Renováveis e Agricultura Familiar — 18 horas — 8, 10 e 16 de dezembro, das 15h às 18h (horário de Brasília) — LOGO UniConab"
+                      width="1080"
+                      height="1080"
+                    />
+                  </div>
+
+                  <!-- CTA principal: Saiba mais -->
+                  <button type="button" id="saibaMaisBtn" class="ig-cta-bar">
+                    <span class="ig-cta-text">
+                      <span class="ig-cta-label">Saiba mais</span>
+                      <span class="ig-cta-domain">moodle.uniconab.gov.br · Acessar plataforma do curso</span>
+                    </span>
+                    <span class="ig-cta-pill">
+                      <span>Acessar</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+
+                  <!-- Barra de interações estilo Instagram -->
+                  <div class="ig-actions">
+                    <div class="ig-actions-left">
+                      <button type="button" id="igLikeBtn" class="ig-action-btn" aria-pressed="false" aria-label="Curtir publicação">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span id="igLikeCount">142</span>
+                      </button>
+
+                      <button type="button" class="ig-action-btn" aria-label="Comentários">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        <span>18</span>
+                      </button>
+
+                      <button type="button" class="ig-action-btn" aria-label="Compartilhamentos">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <line x1="22" y1="2" x2="11" y2="13"></line>
+                          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        <span>23</span>
+                      </button>
+                    </div>
+
+                    <button type="button" id="igSaveBtn" class="ig-action-btn" aria-pressed="false" aria-label="Salvar publicação">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Legenda do post -->
+                  <div class="ig-caption-block">
+                    <p class="ig-likes-line">Curtido por <strong>rede_capacitacao</strong> e <strong>outras pessoas</strong></p>
+                    <p class="ig-caption-text">
+                      <strong>uniconab_oficial</strong>
+                      <span id="igCaptionShort">
+                        Estão abertos os encontros do curso on-line <em>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</em>! Formação de 18 horas nos dias 8, 10 e 16 de dezembro (15h às 18h)...
+                      </span>
+                      <button type="button" id="igMoreCaptionBtn" class="ig-more-btn">mais</button>
+                    </p>
+                    <div class="ig-time">Há 2 horas · Toque em Saiba mais acima</div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Sub-view 1B: Perfil simulado @uniconab_oficial (inspirado nos prints, 100% seguro com LOGO) -->
+            <div id="igProfileView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;">
+              <div class="ig-topbar">
+                <div class="ig-topbar-left">
+                  <button type="button" id="backToPostBtn" class="ig-icon-btn" aria-label="Voltar para a publicação do curso">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="19" y1="12" x2="5" y2="12"></line>
+                      <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                  </button>
+                  <span class="ig-screen-title">uniconab_oficial</span>
+                  <svg class="ig-verified" viewBox="0 0 24 24" fill="#0095F6" aria-hidden="true">
+                    <path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.5-1.1 3 1.1 3-2.8 1.5-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.5 1.1-3-1.1-3 2.8-1.5.9-3.1 3.2.3L12 2zm-1.1 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.7-1.7-1.4 1.4 3.1 3.1z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="ig-scroll">
+                <div class="ig-profile-body">
+                  <div class="ig-profile-top">
+                    <span class="ig-avatar-ring is-lg" aria-hidden="true">
+                      <span class="ig-avatar-core">
+                        <span class="av-logo">LOGO</span>
+                        <span class="av-sub">UniConab</span>
+                      </span>
+                    </span>
+                    <div class="ig-stats">
+                      <div class="ig-stat"><strong>223</strong><span>posts</span></div>
+                      <div class="ig-stat"><strong>87,8 mil</strong><span>seguidores</span></div>
+                      <div class="ig-stat"><strong>646</strong><span>seguindo</span></div>
+                    </div>
+                  </div>
+
+                  <div class="ig-bio">
+                    <div class="ig-bio-name">UniConab · Educação Corporativa</div>
+                    <div>Formação on-line no Moodle para empregados em todo o Brasil.</div>
+                    <div>Sustentabilidade, agricultura familiar e inovação pública.</div>
+                    <a href="#login" id="profileBioLink" class="ig-bio-link">moodle.uniconab.gov.br · Acessar curso</a>
+                  </div>
+
+                  <div class="ig-profile-actions">
+                    <button type="button" id="profileGoPostBtn" class="ig-prof-btn is-primary">Abrir divulgação</button>
+                    <button type="button" id="profileGoLoginBtn" class="ig-prof-btn">Acessar Moodle</button>
+                  </div>
+                </div>
+
+                <div class="ig-grid-tabs" aria-hidden="true">
+                  <div class="ig-grid-tab is-active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="3" width="7" height="7"></rect>
+                      <rect x="14" y="14" width="7" height="7"></rect>
+                      <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                  </div>
+                  <div class="ig-grid-tab">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  </div>
+                  <div class="ig-grid-tab">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="ig-grid">
+                  <button type="button" id="gridLatestPostBtn" class="ig-grid-item" aria-label="Abrir publicação do curso Mercados de Carbono">
+                    <img src="assets/ThalissonCruz_banner.png" alt="Banner do curso Mercados de Carbono" />
+                    <span class="ig-grid-badge">Novo</span>
+                  </button>
+                  <div class="ig-grid-item">
+                    <div class="ig-grid-placeholder is-green">
+                      <span>Trilha EAD</span>
+                      Agricultura familiar e compras públicas
+                    </div>
+                  </div>
+                  <div class="ig-grid-item">
+                    <div class="ig-grid-placeholder">
+                      <span>Encontro ao vivo</span>
+                      Transição energética nas cooperativas
+                    </div>
+                  </div>
+                  <div class="ig-grid-item">
+                    <div class="ig-grid-placeholder">
+                      <span>Guia UniConab</span>
+                      Boas práticas de aprendizagem no Moodle
+                    </div>
+                  </div>
+                  <div class="ig-grid-item">
+                    <div class="ig-grid-placeholder is-green">
+                      <span>Certificação</span>
+                      Emissão digital de certificados
+                    </div>
+                  </div>
+                  <div class="ig-grid-item">
+                    <div class="ig-grid-placeholder">
+                      <span>Calendário</span>
+                      Formações corporativas 2026
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ETAPA 2: LOGIN DO CURSO (NO SMARTPHONE) -->
+          <div id="stepLogin" class="mobile-browser" hidden>
+            <div class="mobile-urlbar">
+              <button type="button" id="backToInstagramBtn" class="mobile-back-btn" aria-label="Voltar para o Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+              </button>
+              <div class="url-pill" aria-label="Endereço simulado">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>moodle.uniconab.gov.br/login</span>
+              </div>
+            </div>
+
+            <div class="login-scroll">
+              <div class="login-hero-card">
+                <div class="login-hero-brand">
+                  <span class="logo-badge-dark">LOGO</span>
+                  <span class="login-course-pill">Curso on-line · 18 horas</span>
+                </div>
+                <h2>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</h2>
+                <p class="login-hero-meta">8, 10 e 16 de dezembro · 15h às 18h (horário de Brasília)</p>
+              </div>
+
+              <div class="login-form-card">
+                <h3 class="login-form-title">Acesso à UniConab</h3>
+                <p class="login-form-sub">Entre na UniConab com seu login e senha da rede da Conab.</p>
+
+                <div class="demo-banner" role="note">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex:none;margin-top:1px" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span><strong>Acesso demonstrativo preenchido:</strong> clique direto no botão abaixo para simular a entrada no curso.</span>
+                </div>
+
+                <form id="loginForm">
+                  <div class="field-group">
+                    <label for="loginUser" class="field-label">Login da rede Conab</label>
+                    <input id="loginUser" name="user" type="text" class="field-input" value="cursista.conab" autocomplete="username" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="loginPass" class="field-label">Senha institucional</label>
+                    <input id="loginPass" name="pass" type="password" class="field-input" value="uniconab2026" autocomplete="current-password" required />
+                  </div>
+                  <button type="submit" id="accessCourseBtn" class="login-submit-btn">
+                    <span>Acessar o curso</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </button>
+                </form>
+
+                <p class="desktop-handoff-note">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                  </svg>
+                  <span>Ao acessar, o fluxo migra para visualização Desktop do Moodle.</span>
+                </p>
+              </div>
+
+              <p class="login-support">
+                Dúvidas sobre acesso? <a href="mailto:uniconab@conab.gov.br">uniconab@conab.gov.br</a>
+              </p>
+            </div>
+          </div>
+
+          <div id="phoneHomeBar" class="phone-home-bar" aria-hidden="true">
+            <span class="phone-home-indicator"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================
+           MOLDURA DESKTOP BROWSER (ETAPAS 3 E 4)
+           =================================================== -->
+      <section id="desktopDevice" class="desktop-frame device-frame" aria-label="Simulação em ambiente Desktop Moodle" hidden>
+        <div class="browser-chrome">
+          <div class="window-dots" aria-hidden="true">
+            <span class="dot-r"></span>
+            <span class="dot-y"></span>
+            <span class="dot-g"></span>
+          </div>
+          <div class="browser-url" aria-label="Endereço simulado no Moodle">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3D7E20" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>moodle.uniconab.gov.br/course/view.php?id=2026&amp;encontro=1</span>
+          </div>
+          <div class="browser-actions">
+            <button type="button" id="reopenGuideTopBtn" class="browser-guide-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              Guia do Cursista (PDF)
+            </button>
+          </div>
+        </div>
+
+        <div class="desktop-viewport">
+          <iframe
+            id="moodleFrame"
+            class="moodle-iframe"
+            src="moodle-encontro-1.html"
+            title="Encontro 1 — Mercados de Carbono, Energias Renováveis e Agricultura Familiar no Moodle UniConab"
+          ></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Feedback de transição Mobile → Desktop -->
+  <div id="handoffOverlay" class="handoff-toast" hidden role="status" aria-live="polite">
+    <div class="handoff-card">
+      <div class="handoff-icons" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D7E20" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+      </div>
+      <h3>Migrando para o ambiente Desktop</h3>
+      <p>Autenticação concluída. Abrindo o Guia do Cursista antes de iniciar o Encontro 1 no Moodle…</p>
+    </div>
+  </div>
+
+  <!-- ETAPA 3: POP-UP NATIVO (<dialog>) OBRIGATÓRIO DO GUIA DO CURSISTA -->
+  <dialog id="guideOnboardingDialog" class="guide-modal" closedby="none" aria-labelledby="guideDialogTitle">
+    <div class="guide-modal-head">
+      <div class="guide-head-left">
+        <span id="guideModeBadge" class="guide-kicker">Antes de começar · Onboarding obrigatório</span>
+        <h1 id="guideDialogTitle">Guia do Cursista — Orientações do Curso</h1>
+      </div>
+      <div class="guide-head-actions">
+        <a
+          href="assets/ThalissonCruz_guia.pdf"
+          download="ThalissonCruz_guia.pdf"
+          class="btn-pdf-download"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Baixar PDF (A4)
+        </a>
+      </div>
+    </div>
+
+    <div class="guide-modal-body">
+      <aside class="guide-sidebar" aria-label="Páginas do Guia do Cursista">
+        <p class="guide-sidebar-label">3 páginas do guia oficial</p>
+
+        <button type="button" class="page-thumb-btn" data-guide-page="1" aria-current="page">
+          <img class="page-thumb-img" src="assets/guia-pagina-1.jpg" alt="Miniatura da página 1 — Capa do Guia do Cursista" />
+          <span>
+            <span class="page-thumb-title">Página 1 · Capa</span>
+            <span class="page-thumb-desc">Identificação oficial do curso UniConab</span>
+            <span class="page-seen-tag" data-seen-badge="1">✓ Vista</span>
+          </span>
+        </button>
+
+        <button type="button" class="page-thumb-btn" data-guide-page="2">
+          <img class="page-thumb-img" src="assets/guia-pagina-2.jpg" alt="Miniatura da página 2 — O curso, encontros e carga horária" />
+          <span>
+            <span class="page-thumb-title">Página 2 · O curso</span>
+            <span class="page-thumb-desc">Apresentação, datas (08, 10 e 16/12) e 18h</span>
+            <span class="page-seen-tag" data-seen-badge="2" hidden>✓ Vista</span>
+          </span>
+        </button>
+
+        <button type="button" class="page-thumb-btn" data-guide-page="3">
+          <img class="page-thumb-img" src="assets/guia-pagina-3.jpg" alt="Miniatura da página 3 — Acesso, certificado e dúvidas" />
+          <span>
+            <span class="page-thumb-title">Página 3 · Como participar</span>
+            <span class="page-thumb-desc">Acesso, certificado (17/12) e suporte</span>
+            <span class="page-seen-tag" data-seen-badge="3" hidden>✓ Vista</span>
+          </span>
+        </button>
+
+        <div class="guide-quick-summary">
+          <strong>Resumo rápido:</strong><br />
+          • Encontros: 08/12, 10/12 e 16/12 (15h–18h)<br />
+          • Carga horária: 18 horas<br />
+          • Certificado: a partir de 17/12<br />
+          • Dúvidas: <a href="mailto:uniconab@conab.gov.br">uniconab@conab.gov.br</a>
+        </div>
+      </aside>
+
+      <div class="guide-viewer">
+        <div class="guide-viewer-toolbar">
+          <span id="viewerPageLabel" class="viewer-page-pill">Página 1 de 3 · Capa</span>
+          <div class="viewer-nav-group">
+            <button type="button" id="guidePrevBtn" class="btn-viewer-mini" disabled>← Anterior</button>
+            <button type="button" id="guideNextBtn" class="btn-viewer-mini">Próxima →</button>
+            <button type="button" id="guideZoomBtn" class="btn-viewer-mini" aria-pressed="false">Ampliar</button>
+          </div>
+        </div>
+
+        <div class="guide-page-stage">
+          <img
+            id="guidePageImg"
+            class="guide-page-img"
+            src="assets/guia-pagina-1.jpg"
+            alt="Página 1 do Guia do Cursista — Capa do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-modal-foot">
+      <div id="guideFootNote" class="guide-foot-note" aria-live="polite">
+        Leia as 3 páginas do guia antes de iniciar ou avance direto para o Encontro 1.
+      </div>
+      <div class="guide-foot-actions">
+        <button type="button" id="skipGuideBtn" class="btn-ghost">Ir direto para o Encontro 1</button>
+        <button type="button" id="primaryGuideBtn" class="btn-primary-guide" aria-describedby="guideFootNote" autofocus>
+          <span>Próxima página (2/3)</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="stage-footer">
+    <strong>Protótipo interativo conceitual</strong> desenvolvido por <strong>Thalisson Cruz</strong> · Peças integradas: Banner de divulgação (1080×1080), Guia do Cursista (A4, 3 páginas) e Tela do Encontro 1 no Moodle (1366×768) · Simulação segura com marcação <code>LOGO</code>.
+  </footer>
+
+  <script>
+    (() => {
+      const state = {
+        step: 1, // 1: Instagram (Mobile), 2: Login (Mobile), 3: Guia Pop-up (Desktop), 4: Moodle (Desktop)
+        highestStep: 1,
+        igSubView: 'post', // 'post' | 'profile'
+        liked: false,
+        saved: false,
+        following: true,
+        captionExpanded: false,
+        guidePage: 1,
+        seenPages: new Set([1]),
+        guideZoomed: false,
+        guideOpenedFromMoodle: false
+      };
+
+      const GUIDE_META = {
+        1: {
+          src: 'assets/guia-pagina-1.jpg',
+          label: 'Página 1 de 3 · Capa',
+          alt: 'Página 1 do Guia do Cursista — Capa do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar'
+        },
+        2: {
+          src: 'assets/guia-pagina-2.jpg',
+          label: 'Página 2 de 3 · O curso, encontros e carga horária',
+          alt: 'Página 2 do Guia do Cursista — Apresentação, datas dos encontros (08/12, 10/12 e 16/12) e carga horária de 18 horas'
+        },
+        3: {
+          src: 'assets/guia-pagina-3.jpg',
+          label: 'Página 3 de 3 · Acesso, certificado e dúvidas',
+          alt: 'Página 3 do Guia do Cursista — Como participar, regras do certificado a partir de 17/12, e-mail uniconab@conab.gov.br e fonte das imagens'
+        }
+      };
+
+      const CAPTIONS = {
+        1: '<strong>Etapa 1 de 4 · Descoberta no Instagram (Mobile):</strong> toque em <strong>Saiba mais</strong> abaixo da arte para seguir para o login do curso.',
+        2: '<strong>Etapa 2 de 4 · Acesso ao curso (Mobile → Desktop):</strong> clique em <strong>Acessar o curso</strong> para autenticar e migrar automaticamente para o formato Desktop.',
+        3: '<strong>Etapa 3 de 4 · Onboarding obrigatório (Desktop):</strong> o pop-up do <strong>Guia do Cursista</strong> abre antes de qualquer interação no Moodle.',
+        4: '<strong>Etapa 4 de 4 · Encontro 1 no Moodle (Desktop):</strong> interaja livremente com a trilha de 1 a 5, progresso e atividades — ou reabra o Guia a qualquer momento.'
+      };
+
+      // Elements
+      const mobileDevice = document.getElementById('mobileDevice');
+      const desktopDevice = document.getElementById('desktopDevice');
+      const stepInstagram = document.getElementById('stepInstagram');
+      const stepLogin = document.getElementById('stepLogin');
+      const igPostView = document.getElementById('igPostView');
+      const igProfileView = document.getElementById('igProfileView');
+      const phoneStatusBar = document.getElementById('phoneStatusBar');
+      const phoneHomeBar = document.getElementById('phoneHomeBar');
+      const deviceIndicator = document.getElementById('deviceIndicator');
+      const stageCaptionText = document.getElementById('stageCaptionText');
+      const handoffOverlay = document.getElementById('handoffOverlay');
+      const stepButtons = Array.from(document.querySelectorAll('[data-go-step]'));
+
+      // Guide dialog elements
+      const guideDialog = document.getElementById('guideOnboardingDialog');
+      const guideModeBadge = document.getElementById('guideModeBadge');
+      const guidePageImg = document.getElementById('guidePageImg');
+      const viewerPageLabel = document.getElementById('viewerPageLabel');
+      const guidePrevBtn = document.getElementById('guidePrevBtn');
+      const guideNextBtn = document.getElementById('guideNextBtn');
+      const guideZoomBtn = document.getElementById('guideZoomBtn');
+      const primaryGuideBtn = document.getElementById('primaryGuideBtn');
+      const skipGuideBtn = document.getElementById('skipGuideBtn');
+      const guideFootNote = document.getElementById('guideFootNote');
+      const thumbButtons = Array.from(document.querySelectorAll('[data-guide-page]'));
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function updateStepperUI() {
+        stepButtons.forEach((btn) => {
+          const n = Number(btn.dataset.goStep);
+          if (n === state.step) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+          btn.classList.toggle('is-done', n < state.step || (n < state.highestStep && n !== state.step));
+        });
+
+        const isDesktop = state.step >= 3;
+        deviceIndicator.textContent = isDesktop ? 'Desktop · Moodle (1366px)' : 'Smartphone · Mobile';
+        deviceIndicator.classList.toggle('is-desktop', isDesktop);
+        stageCaptionText.innerHTML = CAPTIONS[state.step];
+      }
+
+      function renderIgSubView() {
+        const showPost = state.igSubView === 'post';
+        igPostView.hidden = !showPost;
+        igProfileView.hidden = showPost;
+      }
+
+      function renderGuidePage() {
+        const meta = GUIDE_META[state.guidePage];
+        state.seenPages.add(state.guidePage);
+        guidePageImg.src = meta.src;
+        guidePageImg.alt = meta.alt;
+        viewerPageLabel.textContent = meta.label;
+        guidePrevBtn.disabled = state.guidePage <= 1;
+        guideNextBtn.disabled = state.guidePage >= 3;
+
+        thumbButtons.forEach((btn) => {
+          const p = Number(btn.dataset.guidePage);
+          if (p === state.guidePage) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+          const badge = btn.querySelector(`[data-seen-badge="${p}"]`);
+          if (badge) badge.hidden = !state.seenPages.has(p);
+        });
+
+        if (state.guidePage < 3) {
+          primaryGuideBtn.classList.remove('is-ready');
+          primaryGuideBtn.querySelector('span').textContent = `Próxima página (${state.guidePage + 1}/3)`;
+          guideFootNote.textContent = `Página ${state.guidePage} de 3 · Folheie até a página 3 ou clique ao lado para ir direto ao curso.`;
+        } else {
+          primaryGuideBtn.classList.add('is-ready');
+          primaryGuideBtn.querySelector('span').textContent = state.guideOpenedFromMoodle
+            ? 'Concluir leitura e voltar ao Encontro 1'
+            : 'Confirmar leitura e entrar no Encontro 1';
+          guideFootNote.textContent = 'Você conferiu as orientações completas do Guia do Cursista. Tudo pronto para iniciar!';
+        }
+      }
+
+      function openGuideDialog(fromMoodle = false) {
+        state.guideOpenedFromMoodle = fromMoodle;
+        guideModeBadge.textContent = fromMoodle
+          ? 'Material de apoio · Guia oficial em PDF'
+          : 'Antes de começar · Onboarding obrigatório';
+        skipGuideBtn.textContent = fromMoodle ? 'Fechar guia' : 'Ir direto para o Encontro 1';
+        renderGuidePage();
+        if (!guideDialog.open) {
+          guideDialog.showModal();
+        }
+      }
+
+      function closeGuideToMoodle() {
+        if (guideDialog.open) {
+          guideDialog.close('confirmed');
+        }
+        state.step = 4;
+        state.highestStep = Math.max(state.highestStep, 4);
+        updateStepperUI();
+      }
+
+      function goToStep(targetStep, options = {}) {
+        const { animateHandoff = false } = options;
+        const step = Number(targetStep);
+
+        if (step <= 2) {
+          if (guideDialog.open) guideDialog.close('nav');
+          desktopDevice.hidden = true;
+          mobileDevice.hidden = false;
+          stepInstagram.hidden = step !== 1;
+          stepLogin.hidden = step !== 2;
+          phoneStatusBar.classList.toggle('is-light', step === 2);
+          phoneHomeBar.classList.toggle('is-light', step === 2);
+          state.step = step;
+          state.highestStep = Math.max(state.highestStep, step);
+          if (step === 1) renderIgSubView();
+          updateStepperUI();
+          return;
+        }
+
+        const enterDesktop = () => {
+          mobileDevice.hidden = true;
+          desktopDevice.hidden = false;
+          state.step = step;
+          state.highestStep = Math.max(state.highestStep, step);
+          updateStepperUI();
+          if (step === 3) {
+            state.guidePage = 1;
+            openGuideDialog(false);
+          } else if (guideDialog.open) {
+            guideDialog.close('nav');
+          }
+        };
+
+        if (animateHandoff && !prefersReducedMotion.matches) {
+          handoffOverlay.hidden = false;
+          window.setTimeout(() => {
+            handoffOverlay.hidden = true;
+            enterDesktop();
+          }, 520);
+        } else {
+          enterDesktop();
+        }
+      }
+
+      // Guard mandatory modal against accidental Escape on initial onboarding (Modern Web Guidance)
+      guideDialog.addEventListener('cancel', (event) => {
+        if (!state.guideOpenedFromMoodle) {
+          event.preventDefault();
+          guideFootNote.textContent = 'Para entrar no curso, clique em "Confirmar leitura" ou "Ir direto para o Encontro 1".';
+          primaryGuideBtn.focus();
+        }
+      });
+
+      guideDialog.addEventListener('close', () => {
+        guideDialog.returnValue = '';
+      });
+
+      // Presenter controls
+      stepButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.goStep);
+          const wasMobile = state.step <= 2;
+          goToStep(target, { animateHandoff: wasMobile && target === 3 });
+        });
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        state.igSubView = 'post';
+        state.guidePage = 1;
+        state.seenPages = new Set([1]);
+        state.highestStep = 1;
+        goToStep(1);
+      });
+
+      // Instagram interactions
+      document.getElementById('saibaMaisBtn').addEventListener('click', () => goToStep(2));
+      document.getElementById('openProfileFromAuthor').addEventListener('click', () => {
+        state.igSubView = 'profile';
+        renderIgSubView();
+      });
+      document.getElementById('openProfileFromBack').addEventListener('click', () => {
+        state.igSubView = 'profile';
+        renderIgSubView();
+      });
+      document.getElementById('backToPostBtn').addEventListener('click', () => {
+        state.igSubView = 'post';
+        renderIgSubView();
+      });
+      document.getElementById('profileGoPostBtn').addEventListener('click', () => {
+        state.igSubView = 'post';
+        renderIgSubView();
+      });
+      document.getElementById('gridLatestPostBtn').addEventListener('click', () => {
+        state.igSubView = 'post';
+        renderIgSubView();
+      });
+      document.getElementById('profileGoLoginBtn').addEventListener('click', () => goToStep(2));
+      document.getElementById('profileBioLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        goToStep(2);
+      });
+
+      const igFollowBtn = document.getElementById('igFollowBtn');
+      igFollowBtn.addEventListener('click', () => {
+        state.following = !state.following;
+        igFollowBtn.setAttribute('aria-pressed', String(state.following));
+        igFollowBtn.textContent = state.following ? 'Seguindo' : 'Seguir';
+      });
+
+      const igLikeBtn = document.getElementById('igLikeBtn');
+      const igLikeCount = document.getElementById('igLikeCount');
+      igLikeBtn.addEventListener('click', () => {
+        state.liked = !state.liked;
+        igLikeBtn.classList.toggle('is-liked', state.liked);
+        igLikeBtn.setAttribute('aria-pressed', String(state.liked));
+        const svgPath = igLikeBtn.querySelector('path');
+        svgPath.setAttribute('fill', state.liked ? 'currentColor' : 'none');
+        igLikeCount.textContent = String(state.liked ? 143 : 142);
+      });
+
+      const igSaveBtn = document.getElementById('igSaveBtn');
+      igSaveBtn.addEventListener('click', () => {
+        state.saved = !state.saved;
+        igSaveBtn.classList.toggle('is-saved', state.saved);
+        igSaveBtn.setAttribute('aria-pressed', String(state.saved));
+        const svgPath = igSaveBtn.querySelector('path');
+        svgPath.setAttribute('fill', state.saved ? 'currentColor' : 'none');
+      });
+
+      const igMoreCaptionBtn = document.getElementById('igMoreCaptionBtn');
+      const igCaptionShort = document.getElementById('igCaptionShort');
+      igMoreCaptionBtn.addEventListener('click', () => {
+        state.captionExpanded = !state.captionExpanded;
+        if (state.captionExpanded) {
+          igCaptionShort.innerHTML = 'Estão abertos os encontros do curso on-line <em>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</em>! Formação de 18 horas (9h de encontros + 9h de leituras e exercícios) nos dias 8, 10 e 16 de dezembro, das 15h às 18h (horário de Brasília), para preparar empregados da Conab como multiplicadores junto a cooperativas e associações. Certificados a partir de 17/12. ';
+          igMoreCaptionBtn.textContent = 'menos';
+        } else {
+          igCaptionShort.innerHTML = 'Estão abertos os encontros do curso on-line <em>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</em>! Formação de 18 horas nos dias 8, 10 e 16 de dezembro (15h às 18h)... ';
+          igMoreCaptionBtn.textContent = 'mais';
+        }
+      });
+
+      // Login interactions (Mobile → Desktop transition!)
+      document.getElementById('backToInstagramBtn').addEventListener('click', () => goToStep(1));
+      document.getElementById('loginForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        goToStep(3, { animateHandoff: true });
+      });
+
+      // Desktop browser & Moodle postMessage integration
+      document.getElementById('reopenGuideTopBtn').addEventListener('click', () => {
+        openGuideDialog(true);
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'uniconab:open-guide') {
+          openGuideDialog(true);
+        }
+      });
+
+      // Guide viewer controls
+      thumbButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.guidePage = Number(btn.dataset.guidePage);
+          renderGuidePage();
+        });
+      });
+
+      guidePrevBtn.addEventListener('click', () => {
+        if (state.guidePage > 1) {
+          state.guidePage -= 1;
+          renderGuidePage();
+        }
+      });
+
+      guideNextBtn.addEventListener('click', () => {
+        if (state.guidePage < 3) {
+          state.guidePage += 1;
+          renderGuidePage();
+        }
+      });
+
+      guideZoomBtn.addEventListener('click', () => {
+        state.guideZoomed = !state.guideZoomed;
+        guidePageImg.classList.toggle('is-zoomed', state.guideZoomed);
+        guideZoomBtn.setAttribute('aria-pressed', String(state.guideZoomed));
+        guideZoomBtn.textContent = state.guideZoomed ? 'Ajustar' : 'Ampliar';
+      });
+
+      primaryGuideBtn.addEventListener('click', () => {
+        if (state.guidePage < 3) {
+          state.guidePage += 1;
+          renderGuidePage();
+        } else {
+          closeGuideToMoodle();
+        }
+      });
+
+      skipGuideBtn.addEventListener('click', () => {
+        closeGuideToMoodle();
+      });
+
+      // Support URL params (?etapa=1..4 & ?capture=1 for clean portfolio screenshots)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('capture') === '1') {
+        document.body.classList.add('capture-mode');
+      }
+      const initialStep = Number(params.get('etapa'));
+      if (initialStep >= 1 && initialStep <= 4) {
+        goToStep(initialStep, { animateHandoff: false });
+      } else {
+        updateStepperUI();
+      }
+    })();
+  </script>
+</body>
+</html>
