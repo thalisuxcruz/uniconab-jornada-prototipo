@@ -675,6 +675,7 @@ button {
   border: 1px solid var(--border-shell);
   display: flex;
   flex-direction: column;
+  container: step-card / inline-size;
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -733,15 +734,17 @@ button {
 
 .card-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 .step-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
   min-width: 0;
 }
 
@@ -753,6 +756,8 @@ button {
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
+  white-space: nowrap;
+  flex: none;
 }
 
 .texture-card.is-current .step-index {
@@ -769,6 +774,51 @@ button {
   padding-left: 8px;
   border-left: 1px solid var(--border-control);
   white-space: nowrap;
+}
+
+/* Adaptação por largura do próprio card: evita quebra de "PASSO 1" e sobreposição com o selo */
+@container step-card (inline-size < 310px) {
+  .card-top {
+    align-items: flex-start;
+  }
+  .step-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .step-index {
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .start-cue {
+    padding-left: 0;
+    border-left: 0;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
+@container step-card (inline-size < 332px) {
+  .texture-card.is-current .card-top {
+    align-items: flex-start;
+  }
+  .texture-card.is-current .step-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .texture-card.is-current .step-index {
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .texture-card.is-current .start-cue {
+    padding-left: 0;
+    border-left: 0;
+    line-height: 1.25;
+    white-space: normal;
+  }
 }
 
 /* Badges minimalistas com ponto indicador (shadcn style) */

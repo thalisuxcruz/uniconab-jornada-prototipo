@@ -2,21 +2,42 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#FFFFFF" />
   <title>UniConab — Protótipo Interativo · Jornada do Cursista</title>
   <meta name="description" content="Protótipo interativo da jornada ponta a ponta do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar (UniConab): divulgação no Instagram, login, Guia do Cursista e Encontro 1 no Moodle." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @layer base {
+    /* OD-LAYOUT-PRIMITIVES v1 */
+    @layer od-layout {
       *, *::before, *::after { box-sizing: border-box; }
-      [hidden] { display: none !important; }
-      dialog:not([open]) { display: none !important; }
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      .od-icon {
+        display: inline-block;
+        inline-size: var(--od-icon-size, 1em);
+        block-size: var(--od-icon-size, 1em);
+        flex: none;
+      }
+      .od-nowrap { white-space: nowrap; }
     }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
 
     :root {
-      /* Identidade Visual Unificada — UniConab */
+      /* Palco neutro de estúdio (deixa as cores institucionais restritas às 3 peças) */
+      --studio-bg: #F3F4F6;
+      --studio-surface: #FFFFFF;
+      --studio-subtle: #ECEEF2;
+      --studio-border: #E2E5EC;
+      --studio-border-strong: #CFD4DF;
+      --studio-ink: #111827;
+      --studio-ink-2: #4B5563;
+      --studio-ink-3: #6B7280;
+      --studio-pill-bg: #111827;
+      --studio-pill-fg: #FFFFFF;
+
+      /* Identidade Visual Unificada — apenas dentro das telas do curso UniConab */
       --azul-conab: #013863;
       --azul-profundo: #012848;
       --azul-medio: #044475;
@@ -31,7 +52,6 @@
       --verde-suave: #E9F3E5;
       --verde-borda: #B9D9AE;
 
-      --canvas: #EDF3F0;
       --surface: #FFFFFF;
       --surface-subtle: #F6FAF8;
       --border: #D3DFDA;
@@ -39,7 +59,7 @@
       --ink-2: #3B5266;
       --ink-3: #556C7E;
 
-      /* Instagram Dark UI (baseado nos prints reais) */
+      /* Instagram Dark UI */
       --ig-bg: #000000;
       --ig-surface: #0C1014;
       --ig-elevated: #1A2027;
@@ -50,200 +70,240 @@
       --ig-accent: #4A5DF9;
       --ig-red: #FF3040;
 
+      /* Tipografia */
+      --font-chrome: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-display: 'Myriad Pro', 'Plus Jakarta Sans', 'Source Sans 3', system-ui, -apple-system, sans-serif;
       --font-body: 'Myriad Pro', 'Source Sans 3', system-ui, -apple-system, sans-serif;
       --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-      --shadow-phone: 0 32px 72px -18px rgba(1, 40, 72, 0.34), 0 0 0 1px rgba(16, 36, 54, 0.14);
-      --shadow-desktop: 0 28px 70px -18px rgba(1, 40, 72, 0.24), 0 0 0 1px rgba(16, 36, 54, 0.12);
-      --shadow-modal: 0 30px 76px -14px rgba(1, 24, 46, 0.45);
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      /* Sombras limpas de estúdio */
+      --shadow-phone:
+        0 24px 56px -16px rgba(17, 24, 39, 0.24),
+        0 4px 14px -4px rgba(17, 24, 39, 0.12),
+        0 0 0 1px rgba(17, 24, 39, 0.10);
+      --shadow-desktop:
+        0 24px 60px -18px rgba(17, 24, 39, 0.18),
+        0 4px 12px -4px rgba(17, 24, 39, 0.08),
+        0 0 0 1px rgba(17, 24, 39, 0.08);
+      --shadow-modal:
+        0 28px 68px -16px rgba(17, 24, 39, 0.36),
+        0 0 0 1px rgba(17, 24, 39, 0.08);
+
+      /* Motion Identity — UniConab Corporate-Refined + Física de Papel */
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+      --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-folio: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-pop: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --dur-press: 130ms;
+      --dur-ui: 220ms;
+      --dur-modal-in: 340ms;
+      --dur-modal-out: 210ms;
+
+      /* Dimensões do chrome */
+      --presenter-h: 52px;
+      --footer-h: 34px;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: var(--canvas);
-      color: var(--ink);
-      font-family: var(--font-body);
+      background: var(--studio-bg);
+      color: var(--studio-ink);
+      font-family: var(--font-chrome);
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
     }
 
     body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background-image:
-        radial-gradient(circle at 12% 14%, rgba(71, 143, 39, 0.09) 0%, transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(1, 56, 99, 0.10) 0%, transparent 42%);
-      background-attachment: fixed;
+      background: var(--studio-bg);
+      color: var(--studio-ink);
+      overflow-wrap: break-word;
     }
 
     body.capture-mode .presenter-bar,
     body.capture-mode .stage-footer,
-    body.capture-mode .stage-caption {
+    body.capture-mode .stage-caption,
+    body.capture-mode .mode-toast {
       display: none !important;
     }
 
     body.capture-mode .stage {
-      padding: 18px 16px;
-      min-height: 100svh;
+      padding: 16px;
+      min-height: 100dvh;
     }
 
-    a { color: inherit; }
+    a {
+      color: inherit;
+      touch-action: manipulation;
+    }
 
     button {
       font-family: inherit;
       cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    :focus-visible {
-      outline: 3px solid var(--verde-aa);
+    :where(button, a, input, [tabindex]):focus-visible {
+      outline: 2px solid var(--azul-conab);
       outline-offset: 2px;
     }
 
+    /* Resposta tátil padrão em controles clicáveis */
+    .tactile {
+      transition: transform var(--dur-press) var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .tactile:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
     /* =========================================================
-       1. BARRA DO APRESENTADOR (TOPO)
+       1. BARRA DO APRESENTADOR (CHROME NEUTRO E DISCRETO)
        ========================================================= */
     .presenter-bar {
       position: sticky;
       top: 0;
       z-index: 40;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(1, 40, 72, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--studio-border);
+      padding-top: env(safe-area-inset-top, 0px);
+      flex: none;
     }
 
     .presenter-inner {
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 10px 18px;
-      display: flex;
+      min-height: var(--presenter-h);
+      padding: 6px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
     .presenter-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 10px;
-      border: 1.5px solid var(--azul-conab);
-      border-radius: 7px;
-      font-family: var(--font-display);
-      font-size: 11px;
+    .presenter-title {
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: 0.2em;
-      color: var(--azul-conab);
-      background: #FFFFFF;
-      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--studio-ink);
+      white-space: nowrap;
+    }
+
+    .presenter-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--studio-border-strong);
       flex: none;
     }
 
-    .presenter-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .presenter-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--azul-conab);
+    .presenter-subtitle {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--studio-ink-3);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .sim-pill {
+    /* Segmented control com indicador deslizante */
+    .journey-nav {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--verde-escuro);
-      background: var(--verde-suave);
-      border: 1px solid var(--verde-borda);
-      padding: 3px 10px;
-      border-radius: 999px;
+      gap: 2px;
+      background: var(--studio-subtle);
+      border: 1px solid var(--studio-border);
+      padding: 3px;
+      border-radius: 10px;
       max-width: 100%;
     }
 
-    .sim-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--verde-aa);
+    .step-indicator {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: 7px;
+      background: var(--studio-pill-bg);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.16);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      will-change: transform, width;
     }
 
-    /* Stepper de 4 etapas */
-    .journey-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-      overflow-x: auto;
-      max-width: 100%;
+    @media (prefers-reduced-motion: no-preference) {
+      .step-indicator.is-animated {
+        transition: transform 280ms var(--ease-standard), width 280ms var(--ease-standard), opacity 160ms ease;
+      }
     }
 
     .step-btn {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      min-height: 36px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 0;
       background: transparent;
-      color: var(--ink-2);
-      font-size: 13px;
+      color: var(--studio-ink-2);
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
-      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      transition: color 150ms ease, transform var(--dur-press) var(--ease-out);
     }
 
-    .step-btn:hover {
-      background: #FFFFFF;
-      color: var(--azul-conab);
+    .step-btn:active {
+      transform: scale(0.97);
     }
 
     .step-btn[aria-current="step"] {
-      background: var(--azul-conab);
-      color: #FFFFFF;
-      border-color: var(--azul-conab);
-      box-shadow: 0 2px 6px rgba(1, 56, 99, 0.18);
+      color: var(--studio-pill-fg);
     }
 
     .step-btn.is-done:not([aria-current="step"]) {
-      color: var(--verde-escuro);
-      background: var(--verde-suave);
-      border-color: var(--verde-borda);
+      color: var(--studio-ink);
     }
 
     .step-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      background: rgba(1, 56, 99, 0.10);
-      color: var(--azul-conab);
+      background: rgba(17, 24, 39, 0.08);
+      color: var(--studio-ink-2);
+      flex: none;
+      transition: background-color 150ms ease, color 150ms ease;
     }
 
     .step-btn[aria-current="step"] .step-num {
@@ -252,170 +312,224 @@
     }
 
     .step-btn.is-done:not([aria-current="step"]) .step-num {
-      background: var(--verde-aa);
-      color: #FFFFFF;
-    }
-
-    .step-device-tag {
-      font-size: 11px;
-      font-weight: 500;
-      opacity: 0.78;
+      background: #E2F1DD;
+      color: var(--verde-escuro);
     }
 
     .presenter-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
+      min-width: 0;
     }
 
     .device-indicator {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 5px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--azul-suave);
-      color: var(--azul-conab);
-      border: 1px solid var(--azul-borda);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--studio-subtle);
+      color: var(--studio-ink-2);
+      border: 1px solid var(--studio-border);
       white-space: nowrap;
     }
 
-    .device-indicator.is-desktop {
-      background: var(--verde-suave);
-      color: var(--verde-escuro);
-      border-color: var(--verde-borda);
+    .device-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--studio-ink-3);
+      flex: none;
+      transition: background-color 260ms var(--ease-standard), transform 260ms var(--ease-pop);
+    }
+
+    .device-indicator.is-desktop .device-dot {
+      background: var(--verde-aa);
+    }
+
+    .btn-reset .od-icon {
+      transition: transform 240ms var(--ease-enter);
+    }
+
+    .btn-chrome-guide {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--studio-border-strong);
+      background: var(--studio-surface);
+      color: var(--studio-ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
     .btn-reset {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 6px 12px;
+      justify-content: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 5px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--ink);
-      font-size: 13px;
+      border: 1px solid var(--studio-border-strong);
+      background: var(--studio-surface);
+      color: var(--studio-ink);
+      font-size: 12.5px;
       font-weight: 600;
-      transition: background-color 150ms ease, border-color 150ms ease;
-    }
-
-    .btn-reset:hover {
-      background: var(--azul-suave);
-      border-color: var(--azul-borda);
-      color: var(--azul-conab);
+      white-space: nowrap;
     }
 
     /* =========================================================
-       2. PALCO PRINCIPAL E TRANSIÇÃO MOBILE → DESKTOP
+       2. PALCO PRINCIPAL (NEUTRO, AJUSTADO À ALTURA DO VIEWPORT)
        ========================================================= */
     .stage {
-      flex: 1 0 auto;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 26px 20px 32px;
+      padding: 12px 20px 14px;
       position: relative;
+      min-height: 0;
       overflow-x: clip;
     }
 
-    .stage-bg-topo {
-      position: fixed;
-      inset: 0;
+    /* Camada ambiente sutil acionada apenas na transição de formato Mobile ↔ Desktop */
+    .stage-ambient-pulse {
+      position: absolute;
+      width: min(620px, 72vw);
+      height: min(620px, 72vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(1, 56, 99, 0.085) 0%, rgba(61, 126, 32, 0.05) 44%, transparent 72%);
       pointer-events: none;
+      opacity: 0;
+      transform: scale(0.76);
       z-index: 0;
-      opacity: 0.35;
-      background:
-        url("assets/linhas-territorio-suave.svg") no-repeat right -60px top -40px / 520px auto,
-        url("assets/linhas-territorio-suave.svg") no-repeat left -80px bottom -80px / 480px auto;
+      will-change: transform, opacity;
     }
 
-    /* Banner de contexto discreto acima do dispositivo */
-    .stage-caption {
+    .stage-caption,
+    .device-shell {
       position: relative;
-      z-index: 2;
+      z-index: 1;
+    }
+
+    .stage-caption {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       text-align: center;
-      max-width: 780px;
+      max-width: 720px;
+      flex: none;
     }
 
     .stage-caption-text {
       margin: 0;
-      font-size: 14px;
-      color: var(--ink-2);
-      line-height: 1.45;
+      font-size: 13px;
+      color: var(--studio-ink-2);
+      line-height: 1.4;
+      text-wrap: pretty;
     }
 
     .stage-caption-text strong {
-      color: var(--azul-conab);
+      color: var(--studio-ink);
+      font-weight: 600;
     }
 
-    /* Container do dispositivo que faz morph Mobile → Desktop */
     .device-shell {
       position: relative;
-      z-index: 2;
       width: 100%;
       display: flex;
       justify-content: center;
+      align-items: center;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .device-frame {
-        transition:
-          max-width 480ms var(--ease-out),
-          border-radius 480ms var(--ease-out),
-          box-shadow 480ms var(--ease-out);
-      }
+    /* Toast discreto não-bloqueante para transição Mobile → Desktop (Enter > Exit) */
+    .mode-toast {
+      position: fixed;
+      top: calc(var(--presenter-h) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.96);
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.92);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px -8px rgba(17, 24, 39, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms var(--ease-exit), transform 180ms var(--ease-exit);
+    }
+
+    .mode-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      transition: opacity 280ms var(--ease-enter), transform 280ms var(--ease-enter);
     }
 
     /* =========================================================
-       3. MOLDURA SMARTPHONE (ETAPAS 1 E 2)
+       3. MOLDURA SMARTPHONE NO DESKTOP (PROPORCIONAL AO VIEWPORT)
        ========================================================= */
     .phone-frame {
-      width: 100%;
-      max-width: 410px;
-      background: #14181E;
-      border-radius: 44px;
-      padding: 12px;
+      /* Cabe inteiro em telas menores (580px–1080px de altura) sem cortar */
+      height: clamp(440px, calc(100dvh - 138px), 748px);
+      aspect-ratio: 386 / 756;
+      width: auto;
+      min-width: 324px;
+      max-width: min(392px, calc(100vw - 32px));
+      background: #171A1F;
+      border-radius: clamp(32px, 4.8dvh, 42px);
+      padding: 9px;
       box-shadow: var(--shadow-phone);
       position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: none;
     }
 
     .phone-screen {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
       background: var(--ig-bg);
-      border-radius: 34px;
+      border-radius: clamp(24px, 3.8dvh, 33px);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 760px;
-      max-height: 820px;
       position: relative;
       font-family: var(--font-ui);
+      container-type: inline-size;
     }
 
-    /* Barra de status Android/Smartphone (inspirada no print real) */
     .phone-statusbar {
-      height: 36px;
-      padding: 0 20px;
+      height: 30px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: #FFFFFF;
       background: #000000;
       flex: none;
       position: relative;
       z-index: 5;
+      transition: background-color 280ms var(--ease-standard), color 280ms var(--ease-standard);
     }
 
     .phone-statusbar.is-light {
@@ -426,10 +540,10 @@
     .phone-camera-dot {
       position: absolute;
       left: 50%;
-      top: 10px;
+      top: 9px;
       transform: translateX(-50%);
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #1D2228;
       box-shadow: inset 0 0 0 2px #0B0E12;
@@ -438,18 +552,18 @@
     .status-icons {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
+      gap: 5px;
+      font-size: 10.5px;
     }
 
     .battery-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.02em;
     }
@@ -457,18 +571,60 @@
     /* =========================================================
        3A. ETAPA 1 — INSTAGRAM SIMULADO (100% SEGURO COM LOGO)
        ========================================================= */
+    .phone-views-stage {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .ig-app {
+      position: relative;
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       background: var(--ig-bg);
       color: var(--ig-ink);
       min-height: 0;
+      overflow: hidden;
+    }
+
+    .ig-view-pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--ig-bg);
+    }
+
+    .view-layer-exiting {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .view-layer-exiting.is-pop {
+      z-index: 3;
+      box-shadow: -14px 0 32px rgba(0, 0, 0, 0.30);
+    }
+
+    .view-layer-entering {
+      position: relative;
+      z-index: 2;
+    }
+
+    .view-layer-entering.is-push {
+      box-shadow: -14px 0 32px rgba(0, 0, 0, 0.30);
     }
 
     .ig-topbar {
-      height: 48px;
-      padding: 0 14px;
+      height: 44px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -480,7 +636,8 @@
     .ig-topbar-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .ig-icon-btn {
@@ -494,28 +651,28 @@
       background: transparent;
       color: var(--ig-ink);
       padding: 0;
-    }
-
-    .ig-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+      flex: none;
     }
 
     .ig-screen-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ig-follow-btn {
       border: 0;
       border-radius: 8px;
-      padding: 6px 14px;
-      font-size: 13px;
+      padding: 6px 13px;
+      font-size: 12.5px;
       font-weight: 600;
       background: var(--ig-elevated);
       color: var(--ig-ink);
       min-height: 32px;
-      transition: background-color 150ms ease;
+      flex: none;
     }
 
     .ig-follow-btn[aria-pressed="false"] {
@@ -529,31 +686,33 @@
       overscroll-behavior: contain;
       scrollbar-width: thin;
       scrollbar-color: #2C3440 transparent;
+      min-height: 0;
     }
 
     /* Post View */
     .ig-post-header {
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ig-author-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       background: transparent;
       border: 0;
       padding: 0;
       color: inherit;
       text-align: left;
+      min-width: 0;
     }
 
     .ig-avatar-ring {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       padding: 2px;
       background: linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5);
@@ -564,8 +723,8 @@
     }
 
     .ig-avatar-ring.is-lg {
-      width: 78px;
-      height: 78px;
+      width: 74px;
+      height: 74px;
       padding: 3px;
     }
 
@@ -586,7 +745,7 @@
     }
 
     .ig-avatar-core .av-logo {
-      font-size: 7.5px;
+      font-size: 7px;
       letter-spacing: 0.14em;
       border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 3px;
@@ -594,15 +753,15 @@
     }
 
     .ig-avatar-ring.is-lg .av-logo {
-      font-size: 12px;
-      padding: 4px 8px;
+      font-size: 11px;
+      padding: 4px 7px;
       border-radius: 6px;
       border-width: 1.5px;
       margin-bottom: 4px;
     }
 
     .ig-avatar-ring.is-lg .av-sub {
-      font-size: 9px;
+      font-size: 8.5px;
       color: var(--verde-luminoso);
       letter-spacing: 0.04em;
     }
@@ -611,13 +770,14 @@
       display: flex;
       flex-direction: column;
       gap: 1px;
+      min-width: 0;
     }
 
     .ig-handle-row {
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--ig-ink);
     }
@@ -631,6 +791,9 @@
     .ig-sub-meta {
       font-size: 11px;
       color: var(--ig-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ig-media-wrap {
@@ -645,10 +808,27 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
 
-    /* Barra CTA "Saiba mais" — Padrão real de divulgação Instagram */
+    .ig-heart-burst {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .ig-heart-burst svg {
+      width: 78px;
+      height: 78px;
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.38));
+    }
+
+    /* Barra CTA "Saiba mais" — brilho único discreto na chegada + resposta tátil */
     .ig-cta-bar {
       width: 100%;
       border: 0;
@@ -656,48 +836,84 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       background: linear-gradient(90deg, #013863 0%, #05508A 65%, #3D7E20 100%);
       color: #FFFFFF;
-      padding: 12px 14px;
-      min-height: 50px;
+      padding: 10px 14px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       text-align: left;
       position: relative;
-      transition: filter 160ms ease, transform 160ms ease;
+      overflow: hidden;
+      transition: filter 150ms ease, transform var(--dur-press) var(--ease-out);
     }
 
-    .ig-cta-bar:hover {
-      filter: brightness(1.08);
+    .ig-cta-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 -42%;
+      width: 40%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      transform: translateX(0) skewX(-18deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ig-cta-bar.is-sheen::after {
+        animation: ctaOneShotSheen 760ms var(--ease-enter) 1;
+      }
+    }
+
+    @keyframes ctaOneShotSheen {
+      0% {
+        opacity: 0;
+        transform: translateX(0) skewX(-18deg);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(380%) skewX(-18deg);
+      }
     }
 
     .ig-cta-bar:active {
-      transform: scale(0.992);
+      transform: scale(0.985);
+    }
+
+    .ig-cta-pill .od-icon {
+      transition: transform 200ms var(--ease-enter);
     }
 
     .ig-cta-text {
       display: flex;
       flex-direction: column;
       gap: 1px;
+      min-width: 0;
     }
 
     .ig-cta-label {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
 
     .ig-cta-domain {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(255, 255, 255, 0.86);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ig-cta-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.38);
       padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
@@ -705,19 +921,9 @@
       flex: none;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .ig-cta-pill {
-        animation: ctaPulse 2.4s ease-in-out infinite;
-      }
-      @keyframes ctaPulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(142, 224, 104, 0.45); }
-        50% { box-shadow: 0 0 0 7px rgba(142, 224, 104, 0); }
-      }
-    }
-
     /* Ações do post */
     .ig-actions {
-      padding: 10px 14px 6px;
+      padding: 8px 12px 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -726,7 +932,7 @@
     .ig-actions-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .ig-action-btn {
@@ -738,7 +944,7 @@
       color: var(--ig-ink);
       padding: 4px 2px;
       min-height: 36px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
     }
 
@@ -751,20 +957,20 @@
     }
 
     .ig-caption-block {
-      padding: 2px 14px 18px;
-      font-size: 13px;
-      line-height: 1.45;
+      padding: 2px 12px 16px;
+      font-size: 12.5px;
+      line-height: 1.44;
       color: var(--ig-ink);
     }
 
     .ig-likes-line {
-      margin: 0 0 5px;
-      font-size: 12.5px;
+      margin: 0 0 4px;
+      font-size: 12px;
       color: var(--ig-ink);
     }
 
     .ig-caption-text {
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       color: #EAECEF;
     }
 
@@ -773,18 +979,18 @@
       background: transparent;
       color: var(--ig-muted);
       padding: 0;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
     }
 
     .ig-time {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ig-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
-    /* Sub-view Perfil do Instagram (inspirado nos prints 1 e 2, 100% LOGO) */
+    /* Sub-view Perfil do Instagram */
     .ig-profile-body {
       padding: 14px;
     }
@@ -792,7 +998,7 @@
     .ig-profile-top {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       margin-bottom: 12px;
     }
 
@@ -805,13 +1011,14 @@
 
     .ig-stat strong {
       display: block;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--ig-ink);
     }
 
     .ig-stat span {
-      font-size: 11.5px;
+      display: block;
+      font-size: 11px;
       color: var(--ig-muted);
     }
 
@@ -848,7 +1055,7 @@
       border: 0;
       border-radius: 8px;
       min-height: 36px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       background: var(--ig-elevated);
       color: var(--ig-ink);
@@ -943,14 +1150,14 @@
       letter-spacing: 0.04em;
     }
 
-    /* Barra inferior do smartphone */
     .phone-home-bar {
-      height: 22px;
+      height: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #000000;
       flex: none;
+      transition: background-color 280ms var(--ease-standard);
     }
 
     .phone-home-bar.is-light {
@@ -958,10 +1165,11 @@
     }
 
     .phone-home-indicator {
-      width: 120px;
+      width: 108px;
       height: 4px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.36);
+      transition: background-color 280ms var(--ease-standard);
     }
 
     .phone-home-bar.is-light .phone-home-indicator {
@@ -969,7 +1177,7 @@
     }
 
     /* =========================================================
-       3B. ETAPA 2 — LOGIN DO CURSO (NO SMARTPHONE → MIGRA DESKTOP)
+       3B. ETAPA 2 — LOGIN DO CURSO
        ========================================================= */
     .mobile-browser {
       flex: 1 1 auto;
@@ -984,7 +1192,7 @@
     .mobile-urlbar {
       background: #012848;
       color: #FFFFFF;
-      padding: 8px 12px 10px;
+      padding: 8px 12px 9px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -998,14 +1206,10 @@
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.08);
       color: #FFFFFF;
       flex: none;
-    }
-
-    .mobile-back-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
     }
 
     .url-pill {
@@ -1014,7 +1218,7 @@
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       color: rgba(255, 255, 255, 0.92);
       display: flex;
@@ -1028,18 +1232,25 @@
     .login-scroll {
       flex: 1 1 auto;
       overflow-y: auto;
-      padding: 18px 16px 20px;
+      overscroll-behavior: contain;
+      padding: 16px 14px 20px;
       background:
         url("assets/linhas-territorio-suave.svg") no-repeat right -40px top -20px / 220px auto,
         #F0F5F3;
+      min-height: 0;
+    }
+
+    .login-content-inner {
+      max-width: 440px;
+      margin: 0 auto;
     }
 
     .login-hero-card {
       background: linear-gradient(135deg, #013863 0%, #012848 100%);
       color: #FFFFFF;
-      border-radius: 16px 34px 16px 16px;
-      padding: 18px 16px;
-      margin-bottom: 14px;
+      border-radius: 16px 32px 16px 16px;
+      padding: 16px;
+      margin-bottom: 12px;
       position: relative;
       overflow: hidden;
       border-bottom: 4px solid var(--verde-conab);
@@ -1049,7 +1260,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .logo-badge-dark {
@@ -1080,35 +1292,36 @@
     .login-hero-card h2 {
       margin: 0 0 6px;
       font-family: var(--font-display);
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1.24;
       font-weight: 700;
+      text-wrap: balance;
     }
 
     .login-hero-meta {
       margin: 0;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.86);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .login-form-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 16px;
-      box-shadow: 0 6px 20px -12px rgba(1, 40, 72, 0.16);
+      padding: 16px;
+      box-shadow: 0 6px 20px -12px rgba(1, 40, 72, 0.14);
     }
 
     .login-form-title {
       margin: 0 0 4px;
       font-family: var(--font-display);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--azul-conab);
     }
 
     .login-form-sub {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       line-height: 1.4;
       color: var(--ink-2);
@@ -1122,14 +1335,14 @@
       border: 1px solid var(--verde-borda);
       border-radius: 10px;
       padding: 9px 11px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 12px;
       line-height: 1.38;
       color: var(--verde-escuro);
     }
 
     .field-group {
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .field-label {
@@ -1149,7 +1362,7 @@
       background: var(--surface-subtle);
       color: var(--ink);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 16px; /* Evita zoom automático no iOS Safari */
     }
 
     .field-input:focus {
@@ -1161,7 +1374,7 @@
 
     .login-submit-btn {
       width: 100%;
-      min-height: 48px;
+      min-height: 46px;
       border: 0;
       border-radius: 11px;
       background: var(--verde-aa);
@@ -1174,16 +1387,39 @@
       justify-content: center;
       gap: 8px;
       margin-top: 4px;
-      box-shadow: 0 6px 18px -6px rgba(46, 98, 24, 0.48);
-      transition: background-color 150ms ease, transform 150ms ease;
+      box-shadow: 0 6px 16px -6px rgba(46, 98, 24, 0.44);
     }
 
-    .login-submit-btn:hover {
-      background: var(--verde-hover);
+    .login-submit-btn .od-icon {
+      transition: transform 200ms var(--ease-enter);
     }
 
-    .login-submit-btn:active {
-      transform: translateY(1px);
+    .login-submit-btn .btn-spinner {
+      display: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.34);
+      border-top-color: #FFFFFF;
+      flex: none;
+    }
+
+    .login-submit-btn.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .login-submit-btn.is-loading .btn-spinner {
+        animation: btnSpin 680ms linear infinite;
+      }
+    }
+
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .login-submit-btn.is-loading .od-icon {
+      display: none;
     }
 
     .desktop-handoff-note {
@@ -1198,7 +1434,7 @@
     }
 
     .login-support {
-      margin-top: 12px;
+      margin: 12px 0 0;
       text-align: center;
       font-size: 12px;
       color: var(--ink-3);
@@ -1210,74 +1446,23 @@
     }
 
     /* =========================================================
-       4. TRANSIÇÃO MOBILE → DESKTOP (OVERLAY RÁPIDO)
-       ========================================================= */
-    .handoff-toast {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(1, 40, 72, 0.68);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .handoff-card {
-      background: #FFFFFF;
-      border: 1px solid var(--azul-borda);
-      border-radius: 18px;
-      padding: 22px 26px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow-modal);
-    }
-
-    .handoff-icons {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--azul-conab);
-      background: var(--azul-suave);
-      padding: 10px 16px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .handoff-card h3 {
-      margin: 0 0 6px;
-      font-family: var(--font-display);
-      font-size: 17px;
-      color: var(--azul-conab);
-    }
-
-    .handoff-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-
-    /* =========================================================
-       5. MOLDURA DESKTOP BROWSER (ETAPAS 3 E 4)
+       4. MOLDURA DESKTOP BROWSER (ETAPAS 3 E 4 NO DESKTOP)
        ========================================================= */
     .desktop-frame {
-      width: 100%;
-      max-width: 1366px;
+      width: min(1366px, 100%);
       background: #FFFFFF;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
       box-shadow: var(--shadow-desktop);
-      border: 1px solid #C8D6D0;
+      border: 1px solid var(--studio-border-strong);
       display: flex;
       flex-direction: column;
     }
 
     .browser-chrome {
-      height: 44px;
-      background: #F4F7F6;
-      border-bottom: 1px solid var(--border);
+      height: 42px;
+      background: #F7F8FA;
+      border-bottom: 1px solid var(--studio-border);
       padding: 0 14px;
       display: flex;
       align-items: center;
@@ -1304,18 +1489,18 @@
 
     .browser-url {
       flex: 1;
-      max-width: 580px;
+      max-width: 560px;
       margin: 0 auto;
       background: #FFFFFF;
-      border: 1px solid var(--border);
+      border: 1px solid var(--studio-border);
       border-radius: 8px;
-      height: 28px;
-      padding: 0 12px;
+      height: 27px;
+      padding: 0 11px;
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 12.5px;
-      color: var(--ink-2);
+      font-size: 12px;
+      color: var(--studio-ink-2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1332,25 +1517,20 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      border: 1px solid var(--verde-borda);
-      background: var(--verde-suave);
-      color: var(--verde-escuro);
+      border: 1px solid var(--studio-border-strong);
+      background: #FFFFFF;
+      color: var(--studio-ink);
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 12px;
-      font-weight: 700;
-      min-height: 30px;
-    }
-
-    .browser-guide-btn:hover {
-      background: #DCEFD5;
+      font-weight: 600;
+      min-height: 28px;
     }
 
     .desktop-viewport {
       position: relative;
       width: 100%;
-      height: 768px;
-      min-height: 620px;
+      height: clamp(500px, calc(100dvh - 186px), 768px);
       background: #F2F6F4;
     }
 
@@ -1363,48 +1543,93 @@
     }
 
     /* =========================================================
-       6. ETAPA 3 — POP-UP NATIVO (<dialog>) DO GUIA DO CURSISTA
-       Seguindo Modern Web Guidance (dialog + motion)
+       5. ETAPA 3 — POP-UP NATIVO (<dialog>) DO GUIA DO CURSISTA
+       Top-layer entry/exit com @starting-style + fallback [data-closing]
        ========================================================= */
     dialog:modal {
       overscroll-behavior: contain;
     }
 
-    dialog::backdrop {
-      overflow: hidden;
-      overscroll-behavior: contain;
-    }
-
     dialog.guide-modal {
-      border: 1px solid rgba(1, 56, 99, 0.22);
+      border: 1px solid rgba(17, 24, 39, 0.14);
       padding: 0;
-      border-radius: 20px;
-      width: min(1060px, calc(100vw - 28px));
-      max-height: calc(100svh - 32px);
+      border-radius: 18px;
+      width: min(1060px, calc(100vw - 32px));
+      height: min(760px, calc(100dvh - 32px));
+      max-height: calc(100dvh - 32px);
       background: #FFFFFF;
       color: var(--ink);
       box-shadow: var(--shadow-modal);
       overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: var(--dur-modal-out);
+      transition-timing-function: var(--ease-exit);
+      transition-behavior: allow-discrete;
     }
 
-    dialog[open].guide-modal {
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.guide-modal {
+        transform: translateY(10px) scale(0.965);
+      }
+    }
+
+    dialog.guide-modal::backdrop {
+      background-color: rgba(17, 24, 39, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: var(--dur-modal-out);
+      transition-timing-function: var(--ease-exit);
+      transition-behavior: allow-discrete;
+      overscroll-behavior: contain;
+    }
+
+    dialog.guide-modal[open] {
       display: flex;
       flex-direction: column;
     }
 
-    dialog.guide-modal::backdrop {
-      background: rgba(1, 28, 52, 0.64);
-      backdrop-filter: blur(5px);
+    dialog.guide-modal[open]:not([data-closing]) {
+      opacity: 1;
+      transition-duration: var(--dur-modal-in);
+      transition-timing-function: var(--ease-enter);
+
+      @starting-style {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+
+        @starting-style {
+          transform: translateY(18px) scale(0.955);
+        }
+      }
+
+      &::backdrop {
+        background-color: rgba(17, 24, 39, 0.56);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition-duration: var(--dur-modal-in);
+        transition-timing-function: var(--ease-enter);
+
+        @starting-style {
+          background-color: rgba(17, 24, 39, 0);
+          backdrop-filter: blur(0px);
+          -webkit-backdrop-filter: blur(0px);
+        }
+      }
     }
 
     .guide-modal-head {
       background: linear-gradient(125deg, #013863 0%, #012848 100%);
       color: #FFFFFF;
-      padding: 16px 22px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       border-bottom: 3px solid var(--verde-conab);
       flex: none;
     }
@@ -1417,24 +1642,25 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       background: var(--verde-aa);
       color: #FFFFFF;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .guide-modal-head h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       line-height: 1.25;
       color: #FFFFFF;
+      text-wrap: balance;
     }
 
     .guide-head-actions {
@@ -1447,43 +1673,42 @@
     .btn-pdf-download {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 8px 14px;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 13px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.34);
       color: #FFFFFF;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       white-space: nowrap;
     }
 
-    .btn-pdf-download:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
     .guide-modal-body {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
-      background: #EDF3F0;
+      grid-template-columns: 274px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      background: #E9ECEF;
+      overflow: hidden;
     }
 
     .guide-sidebar {
       background: #FFFFFF;
-      border-right: 1px solid var(--border);
-      padding: 16px;
+      border-right: 1px solid var(--studio-border);
+      padding: 14px;
       overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .guide-sidebar-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -1493,73 +1718,90 @@
 
     .page-thumb-btn {
       display: grid;
-      grid-template-columns: 54px minmax(0, 1fr);
+      grid-template-columns: 48px minmax(0, 1fr);
       gap: 10px;
       align-items: center;
       width: 100%;
-      padding: 8px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-subtle);
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--studio-border);
+      background: #FFFFFF;
       text-align: left;
       color: var(--ink);
-      transition: border-color 140ms ease, background-color 140ms ease;
-    }
-
-    .page-thumb-btn:hover {
-      border-color: var(--azul-borda);
-      background: var(--azul-suave);
+      transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform var(--dur-press) var(--ease-out);
     }
 
     .page-thumb-btn[aria-current="page"] {
       border-color: var(--azul-conab);
       background: var(--azul-suave);
-      box-shadow: 0 0 0 2px rgba(1, 56, 99, 0.12);
+      box-shadow: 0 0 0 2px rgba(1, 56, 99, 0.10);
     }
 
     .page-thumb-img {
-      width: 54px;
-      aspect-ratio: 210 / 297;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      width: 48px;
+      height: auto;
+      aspect-ratio: 1190 / 1683;
+      object-fit: contain;
+      border-radius: 4px;
+      border: 1px solid var(--studio-border);
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.10);
       display: block;
       background: #FFFFFF;
+      flex: none;
+    }
+
+    .page-thumb-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .page-thumb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .page-thumb-title {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--azul-conab);
-      margin-bottom: 2px;
     }
 
     .page-thumb-desc {
       display: block;
       font-size: 11.5px;
       color: var(--ink-2);
-      line-height: 1.3;
+      line-height: 1.32;
     }
 
     .page-seen-tag {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 10.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
       font-weight: 700;
       color: var(--verde-escuro);
       background: var(--verde-suave);
       padding: 1px 6px;
       border-radius: 999px;
+      flex: none;
     }
 
     .guide-quick-summary {
       margin-top: auto;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 12px;
+      background: var(--studio-bg);
+      border: 1px solid var(--studio-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
       line-height: 1.45;
       color: var(--ink-2);
     }
@@ -1574,32 +1816,58 @@
     }
 
     .guide-viewer {
-      padding: 16px 20px;
-      overflow-y: auto;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      padding: 12px 20px 10px;
+      overflow: hidden;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      min-height: 0;
+      gap: 10px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.72) 0%, rgba(233, 236, 239, 0.96) 72%);
+    }
+
+    .guide-viewer.is-zoomed {
+      overflow-y: auto;
     }
 
     .guide-viewer-toolbar {
       width: 100%;
-      max-width: 560px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      flex: none;
+      position: relative;
+      z-index: 2;
     }
 
     .viewer-page-pill {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--azul-conab);
       background: #FFFFFF;
-      border: 1px solid var(--border);
+      border: 1px solid var(--studio-border);
       border-radius: 999px;
       padding: 5px 12px;
+    }
+
+    .viewer-flip-hint {
+      margin: 0;
+      flex: none;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--studio-ink-3);
+      text-align: center;
+    }
+
+    .guide-viewer.is-zoomed .viewer-flip-hint {
+      display: none;
     }
 
     .viewer-nav-group {
@@ -1609,51 +1877,345 @@
     }
 
     .btn-viewer-mini {
-      min-height: 36px;
-      padding: 6px 11px;
+      min-height: 34px;
+      padding: 6px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--studio-border-strong);
       background: #FFFFFF;
       color: var(--ink);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
     }
 
-    .btn-viewer-mini:hover:not(:disabled) {
-      border-color: var(--azul-conab);
-      color: var(--azul-conab);
-    }
-
     .btn-viewer-mini:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
-    .guide-page-stage {
+    /* Palco 3D para folhear as 3 páginas A4 no PC */
+    .guide-book-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
       width: 100%;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      padding: 6px 24px 8px;
+      container-type: size;
+    }
+
+    .guide-viewer.is-zoomed .guide-book-stage {
+      flex: none;
+      container-type: normal;
       display: flex;
+      align-items: flex-start;
       justify-content: center;
+      padding: 4px 4px 12px;
     }
 
-    .guide-page-img {
-      width: 100%;
-      max-width: 420px;
-      height: auto;
-      display: block;
-      border-radius: 10px;
-      box-shadow: 0 14px 34px -12px rgba(1, 40, 72, 0.28), 0 0 0 1px rgba(1, 40, 72, 0.08);
+    .guide-folio {
+      position: relative;
+      block-size: min(100cqb, calc(100cqi * 1683 / 1190), 560px);
+      inline-size: auto;
+      max-inline-size: 100%;
+      max-block-size: 100%;
+      aspect-ratio: 1190 / 1683;
+      perspective: 1850px;
+      transform-style: preserve-3d;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .guide-viewer.is-zoomed .guide-folio {
+      inline-size: min(680px, 100%);
+      block-size: auto;
+      max-block-size: none;
+    }
+
+    /* Pilha física sutil de folhas à direita (páginas restantes) e à esquerda (páginas folheadas) */
+    .folio-stack-right,
+    .folio-stack-left {
+      position: absolute;
+      inset: 5px 0 5px 0;
+      border-radius: 7px;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+    }
+
+    .folio-stack-right {
+      background: #F9FAFB;
+      border: 1px solid rgba(17, 24, 39, 0.11);
+      box-shadow:
+        4px 2px 0 -1px #FFFFFF,
+        4px 2px 0 0 rgba(17, 24, 39, 0.10),
+        8px 4px 12px -4px rgba(17, 24, 39, 0.14);
+      transform: translateX(4px);
+    }
+
+    .guide-folio[data-page="2"] .folio-stack-right {
+      box-shadow: 4px 3px 10px -4px rgba(17, 24, 39, 0.14);
+      transform: translateX(3px);
+    }
+
+    .guide-folio[data-page="3"] .folio-stack-right,
+    .guide-viewer.is-zoomed .folio-stack-right {
+      opacity: 0;
+      transform: translateX(0);
+    }
+
+    .folio-stack-left {
+      background: #F3F5F8;
+      border: 1px solid rgba(17, 24, 39, 0.10);
+      box-shadow: -3px 2px 8px -4px rgba(17, 24, 39, 0.12);
+      transform: translateX(-3px);
+    }
+
+    .guide-folio[data-page="1"] .folio-stack-left,
+    .guide-viewer.is-zoomed .folio-stack-left {
+      opacity: 0;
+      transform: translateX(0);
+    }
+
+    .guide-folio[data-page="3"] .folio-stack-left {
+      box-shadow:
+        -3px 1px 0 -1px #FFFFFF,
+        -3px 1px 0 0 rgba(17, 24, 39, 0.09),
+        -6px 3px 10px -4px rgba(17, 24, 39, 0.14);
+      transform: translateX(-4px);
+    }
+
+    .folio-sheet {
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      overflow: hidden;
       background: #FFFFFF;
-      transition: max-width 200ms var(--ease-out);
+      box-shadow:
+        0 18px 36px -16px rgba(17, 24, 39, 0.28),
+        0 4px 12px -4px rgba(17, 24, 39, 0.12),
+        0 0 0 1px rgba(17, 24, 39, 0.09);
     }
 
-    .guide-page-img.is-zoomed {
-      max-width: 720px;
+    .folio-base {
+      z-index: 1;
+      transform-origin: left center;
+      transition: transform 240ms var(--ease-folio);
+    }
+
+    .folio-flip-leaf {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: 7px;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      will-change: transform, opacity;
+      background: transparent;
+      overflow: visible;
+      box-shadow: none;
+    }
+
+    .folio-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #FFFFFF;
+      box-shadow:
+        0 20px 44px -14px rgba(17, 24, 39, 0.34),
+        -2px 0 8px rgba(17, 24, 39, 0.10),
+        0 0 0 1px rgba(17, 24, 39, 0.10);
+    }
+
+    .folio-face-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(
+        90deg,
+        #F8FAFC 0%,
+        #F1F5F9 74%,
+        #E2E8F0 94%,
+        #CBD5E1 100%
+      );
+      box-shadow:
+        0 18px 38px -16px rgba(17, 24, 39, 0.28),
+        2px 0 10px rgba(17, 24, 39, 0.12),
+        0 0 0 1px rgba(17, 24, 39, 0.10);
+    }
+
+    .folio-back-bleed {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scaleX(-1);
+      opacity: 0.11;
+      filter: grayscale(0.35) blur(0.4px);
+      pointer-events: none;
+    }
+
+    .folio-back-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        270deg,
+        rgba(15, 23, 42, 0.16) 0%,
+        rgba(15, 23, 42, 0.04) 24%,
+        rgba(255, 255, 255, 0.26) 58%,
+        rgba(15, 23, 42, 0.08) 100%
+      );
+      pointer-events: none;
+    }
+
+    .folio-page-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #FFFFFF;
+      pointer-events: none;
+    }
+
+    /* Lombada discreta à esquerda (sensação de caderno/guia encadernado) */
+    .folio-spine-shadow {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 22px;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.14) 0%,
+        rgba(15, 23, 42, 0.05) 36%,
+        rgba(255, 255, 255, 0.08) 58%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Sombra projetada sobre a folha de baixo durante o folhear */
+    .folio-under-shadow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.42) 0%,
+        rgba(15, 23, 42, 0.18) 38%,
+        transparent 82%
+      );
+      transform-origin: left center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Brilho/curvatura da folha ao girar em 3D */
+    .folio-flip-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(15, 23, 42, 0.05) 0%,
+        rgba(255, 255, 255, 0.38) 44%,
+        rgba(15, 23, 42, 0.18) 76%,
+        rgba(15, 23, 42, 0.28) 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .folio-flip-edge {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 4px;
+      background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.16));
+      pointer-events: none;
+    }
+
+    /* Zonas clicáveis discretas na folha (PC) com dobra de canto no hover */
+    .folio-edge-hit {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 6;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      color: #FFFFFF;
+    }
+
+    .folio-edge-hit.is-prev {
+      left: 0;
+      width: 32%;
+      justify-content: flex-start;
+      padding-left: 10px;
+      cursor: w-resize;
+    }
+
+    .folio-edge-hit.is-next {
+      right: 0;
+      width: 42%;
+      justify-content: flex-end;
+      padding-right: 10px;
+      cursor: e-resize;
+    }
+
+    .guide-viewer.is-zoomed .folio-edge-hit {
+      display: none !important;
+    }
+
+    .folio-edge-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.72);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.24);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .folio-corner-curl {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 0 0 7px 0;
+      background: linear-gradient(
+        315deg,
+        rgba(229, 231, 235, 0.96) 0%,
+        rgba(229, 231, 235, 0.96) 46%,
+        rgba(17, 24, 39, 0.22) 48%,
+        rgba(255, 255, 255, 0.98) 51%,
+        rgba(241, 245, 249, 0.92) 72%,
+        transparent 74%
+      );
+      transform-origin: bottom right;
+      transform: scale(0.5);
+      opacity: 0.36;
+      transition: transform 220ms var(--ease-folio), opacity 220ms var(--ease-folio);
+      pointer-events: none;
     }
 
     .guide-modal-foot {
       background: #FFFFFF;
-      border-top: 1px solid var(--border);
-      padding: 14px 22px;
+      border-top: 1px solid var(--studio-border);
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1663,9 +2225,9 @@
     }
 
     .guide-foot-note {
-      font-size: 13px;
-      color: var(--ink-2);
-      min-height: 20px;
+      font-size: 12.5px;
+      color: var(--studio-ink-2);
+      min-height: 18px;
     }
 
     .guide-foot-actions {
@@ -1676,232 +2238,607 @@
     }
 
     .btn-ghost {
-      min-height: 44px;
-      padding: 10px 16px;
+      min-height: 42px;
+      padding: 9px 14px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--studio-border-strong);
       background: #FFFFFF;
-      color: var(--ink-2);
-      font-size: 14px;
+      color: var(--studio-ink-2);
+      font-size: 13.5px;
       font-weight: 600;
     }
 
-    .btn-ghost:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-    }
-
     .btn-primary-guide {
-      min-height: 44px;
-      padding: 10px 20px;
+      min-height: 42px;
+      padding: 9px 18px;
       border-radius: 10px;
       border: 0;
       background: var(--azul-conab);
       color: #FFFFFF;
       font-family: var(--font-display);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      transition:
+        background-color 260ms var(--ease-standard),
+        box-shadow 260ms var(--ease-standard),
+        transform var(--dur-press) var(--ease-out);
     }
 
-    .btn-primary-guide:hover {
-      background: var(--azul-profundo);
+    .btn-primary-guide .od-icon {
+      transition: transform 200ms var(--ease-enter);
     }
 
     .btn-primary-guide.is-ready {
       background: var(--verde-aa);
-    }
-
-    .btn-primary-guide.is-ready:hover {
-      background: var(--verde-hover);
+      box-shadow: 0 8px 20px -8px rgba(46, 98, 24, 0.48);
     }
 
     /* =========================================================
-       7. RODAPÉ DISCRETO DO PROTÓTIPO
+       6. RODAPÉ DISCRETO DO PALCO (APENAS DESKTOP)
        ========================================================= */
     .stage-footer {
-      position: relative;
-      z-index: 2;
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.84);
-      padding: 12px 20px;
+      border-top: 1px solid var(--studio-border);
+      background: rgba(255, 255, 255, 0.85);
+      min-height: var(--footer-h);
+      padding: 8px 16px;
       text-align: center;
-      font-size: 12.5px;
-      color: var(--ink-3);
+      font-size: 11.5px;
+      color: var(--studio-ink-3);
+      flex: none;
     }
 
     .stage-footer strong {
-      color: var(--azul-conab);
+      color: var(--studio-ink-2);
+      font-weight: 600;
     }
 
     /* =========================================================
-       8. RESPONSIVIDADE (360px – 1440px, SEM SCROLL HORIZONTAL)
+       7. ESTADOS HOVER PROTEGIDOS (APENAS MOUSE / FINE POINTER)
        ========================================================= */
-    @media (max-width: 960px) {
-      .presenter-inner {
-        padding: 10px 12px;
+    @media (hover: hover) and (pointer: fine) {
+      .step-btn:hover:not([aria-current="step"]) {
+        color: var(--studio-ink);
       }
+      .btn-reset:hover,
+      .btn-chrome-guide:hover,
+      .browser-guide-btn:hover,
+      .btn-ghost:hover {
+        background: var(--studio-bg);
+        border-color: #B6BDCB;
+        color: var(--studio-ink);
+      }
+      .ig-icon-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .ig-cta-bar:hover {
+        filter: brightness(1.07);
+      }
+      .ig-cta-bar:hover .ig-cta-pill .od-icon {
+        transform: translateX(3px);
+      }
+      .btn-reset:hover .od-icon {
+        transform: rotate(-32deg);
+      }
+      .mobile-back-btn:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .login-submit-btn:hover {
+        background: var(--verde-hover);
+      }
+      .login-submit-btn:hover .od-icon,
+      .btn-primary-guide:hover .od-icon {
+        transform: translateX(3px);
+      }
+      .btn-pdf-download:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .page-thumb-btn:hover:not([aria-current="page"]) {
+        border-color: var(--azul-borda);
+        background: #F5F9FC;
+      }
+      .btn-viewer-mini:hover:not(:disabled) {
+        border-color: var(--azul-conab);
+        color: var(--azul-conab);
+      }
+      .btn-primary-guide:hover {
+        background: var(--azul-profundo);
+      }
+      .btn-primary-guide.is-ready:hover {
+        background: var(--verde-hover);
+      }
+      .folio-edge-hit:hover .folio-edge-badge,
+      .folio-edge-hit:focus-visible .folio-edge-badge {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .folio-edge-hit.is-next:hover .folio-corner-curl,
+      .folio-edge-hit.is-next:focus-visible .folio-corner-curl {
+        transform: scale(1);
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .guide-folio:has(.folio-edge-hit.is-next:hover) .folio-base {
+          transform: rotateY(-2.4deg);
+        }
+      }
+    }
 
-      .step-device-tag {
+    /* =========================================================
+       8. DESKTOP INTERMEDIÁRIO (769px – 1080px)
+       ========================================================= */
+    @media (max-width: 1080px) and (min-width: 769px) {
+      .presenter-inner {
+        grid-template-columns: auto 1fr auto;
+        padding: 6px 12px;
+        gap: 8px;
+      }
+      .presenter-divider,
+      .presenter-subtitle {
         display: none;
       }
+      .journey-nav {
+        justify-self: center;
+      }
+      .step-btn {
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+    }
 
+    @media (max-width: 960px) {
       .guide-modal-body {
         grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
       }
-
       .guide-sidebar {
         border-right: 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--studio-border);
         flex-direction: row;
         overflow-x: auto;
         padding: 10px 12px;
+        gap: 8px;
+        scrollbar-width: none;
       }
-
+      .guide-sidebar::-webkit-scrollbar {
+        display: none;
+      }
       .guide-sidebar-label,
       .guide-quick-summary {
         display: none;
       }
-
       .page-thumb-btn {
-        flex: 0 0 180px;
+        flex: 0 0 auto;
+        width: auto;
+        grid-template-columns: 36px minmax(0, auto);
+        padding: 6px 10px;
+      }
+      .page-thumb-img {
+        width: 36px;
+      }
+      .viewer-flip-hint {
+        display: none;
       }
     }
 
-    @media (max-width: 520px) {
+    /* =========================================================
+       9. MODO NATIVO SMARTPHONE (SEM MOLDURA FALSA E SEM DESKTOP)
+       ========================================================= */
+    @media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-width: 900px) {
+      :root {
+        --presenter-h: 48px;
+      }
+
+      body:not(.capture-mode) {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
       .presenter-inner {
-        padding: 10px 10px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 6px 10px;
         gap: 8px;
+        min-height: var(--presenter-h);
       }
 
       .presenter-brand {
-        width: 100%;
-      }
-
-      .sim-pill {
-        font-size: 11px;
-        padding: 3px 8px;
+        display: none;
       }
 
       .journey-nav {
         width: 100%;
+        justify-content: space-between;
+        padding: 3px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .journey-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step-btn {
+        flex: 1 1 auto;
+        min-height: 36px;
+        padding: 5px 8px;
+        font-size: 12px;
+        gap: 5px;
+      }
+
+      .step-btn:not([aria-current="step"]) .step-label {
+        display: none;
+      }
+
+      .device-indicator {
+        display: none;
       }
 
       .presenter-actions {
-        width: 100%;
-        justify-content: space-between;
+        gap: 6px;
       }
 
+      body.is-step-4 .btn-chrome-guide {
+        display: inline-flex;
+        min-height: 38px;
+        padding: 6px 10px;
+      }
+
+      .btn-reset {
+        min-width: 38px;
+        min-height: 38px;
+        padding: 6px 8px;
+      }
+
+      .btn-reset .btn-reset-label {
+        display: none;
+      }
+
+      /* Palco vira container full-bleed sem moldura de celular nem navegador macOS */
       .stage {
-        padding: 12px 10px 20px;
+        padding: 0;
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: stretch;
+        justify-content: stretch;
       }
 
-      .stage-caption {
+      .stage-caption,
+      .stage-footer,
+      .stage-ambient-pulse,
+      .mode-toast {
+        display: none !important;
+      }
+
+      .device-shell {
         width: 100%;
-        padding: 0 4px;
+        height: 100%;
+        align-items: stretch;
       }
 
+      /* Colapsa a moldura falsa de smartphone */
       .phone-frame {
-        max-width: 100%;
-        border-radius: 22px;
-        padding: 6px;
+        height: 100%;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+        background: transparent;
       }
 
       .phone-screen {
-        border-radius: 16px;
-        min-height: 660px;
-        max-height: none;
+        border-radius: 0;
+        height: 100%;
+      }
+
+      .phone-statusbar,
+      .phone-home-bar {
+        display: none;
+      }
+
+      .ig-scroll {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .login-scroll {
+        padding: 16px 14px max(24px, env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Colapsa o mockup de navegador macOS e exibe o Moodle nativamente responsivo */
+      .desktop-frame {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .browser-chrome {
+        display: none;
       }
 
       .desktop-viewport {
-        height: 76svh;
-        min-height: 540px;
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+      }
+
+      /* Guia do Cursista vira folha fullscreen limpa e confortável no celular */
+      dialog.guide-modal {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+        border: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        dialog.guide-modal {
+          transform: translateY(28px);
+        }
+        dialog.guide-modal[open]:not([data-closing]) {
+          transform: translateY(0);
+          @starting-style {
+            transform: translateY(28px);
+          }
+        }
       }
 
       .guide-modal-head {
-        padding: 12px 14px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+        gap: 10px;
+      }
+
+      .guide-kicker {
+        font-size: 10px;
+        margin-bottom: 3px;
       }
 
       .guide-modal-head h1 {
-        font-size: 16px;
+        font-size: 15.5px;
+      }
+
+      .btn-pdf-download {
+        min-height: 40px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
+      .btn-pdf-download .pdf-extra-label {
+        display: none;
+      }
+
+      /* Navegação de páginas compacta em abas no topo do modal mobile */
+      .guide-sidebar {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+
+      .page-thumb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        min-height: 38px;
+        border-radius: 999px;
+      }
+
+      .page-thumb-img,
+      .page-thumb-desc {
+        display: none;
+      }
+
+      .page-thumb-meta {
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .page-thumb-title {
+        margin: 0;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .page-seen-tag {
+        margin-top: 0;
+      }
+
+      .guide-viewer {
+        padding: 10px 12px 14px;
+        gap: 8px;
+        overflow-y: auto;
+      }
+
+      .guide-viewer-toolbar {
+        max-width: 100%;
+      }
+
+      .viewer-page-pill {
+        font-size: 11.5px;
+        padding: 4px 10px;
+      }
+
+      .btn-viewer-mini {
+        min-height: 38px;
+        padding: 6px 10px;
+      }
+
+      .guide-book-stage {
+        flex: none;
+        container-type: normal;
+        display: flex;
+        padding: 2px 2px 8px;
+        overflow-x: auto;
+        justify-content: center;
+      }
+
+      .guide-viewer.is-zoomed .guide-book-stage {
+        justify-content: flex-start;
+      }
+
+      .guide-folio {
+        inline-size: min(100%, 440px);
+        block-size: auto;
+        max-block-size: none;
+        perspective: none;
+      }
+
+      .guide-viewer.is-zoomed .guide-folio {
+        inline-size: 145%;
+        max-inline-size: 145%;
+        flex: none;
+      }
+
+      .folio-stack-right,
+      .folio-stack-left,
+      .folio-edge-hit,
+      .folio-spine-shadow {
+        display: none;
       }
 
       .guide-modal-foot {
-        padding: 12px 14px;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+
+      .guide-foot-note {
+        display: none;
+      }
+
+      .guide-foot-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .btn-ghost {
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+
+      .btn-primary-guide {
+        min-height: 44px;
+        width: 100%;
+        padding: 8px 14px;
+        font-size: 13.5px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .ig-icon-btn,
+      .mobile-back-btn,
+      .ig-action-btn,
+      .btn-reset,
+      .btn-chrome-guide {
+        min-height: 40px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      dialog.guide-modal,
+      dialog.guide-modal::backdrop,
+      .mode-toast,
+      .folio-stack-right,
+      .folio-stack-left,
+      .folio-corner-curl {
+        transition-duration: 100ms;
+      }
+      .tactile:active:not(:disabled),
+      .step-btn:active,
+      .ig-cta-bar:active {
+        transform: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="stage-bg-topo" aria-hidden="true"></div>
-
-  <!-- Barra do apresentador / avaliador -->
+  <!-- Barra discreta do apresentador -->
   <header class="presenter-bar">
     <div class="presenter-inner">
       <div class="presenter-brand">
-        <span class="logo-badge" aria-label="Espaço reservado para logotipo">LOGO</span>
-        <div class="presenter-title-wrap">
-          <span class="presenter-title">UniConab</span>
-          <span class="sim-pill">
-            <span class="sim-dot" aria-hidden="true"></span>
-            Protótipo interativo · Simulação de jornada
-          </span>
-        </div>
+        <span class="presenter-title">UniConab</span>
+        <span class="presenter-divider" aria-hidden="true"></span>
+        <span class="presenter-subtitle">Protótipo interativo · Jornada do cursista</span>
       </div>
 
-      <nav class="journey-nav" aria-label="Etapas do fluxo interativo">
+      <nav id="journeyNav" class="journey-nav" aria-label="Etapas do fluxo interativo">
+        <span id="stepIndicator" class="step-indicator" aria-hidden="true"></span>
         <button type="button" class="step-btn" data-go-step="1" aria-current="step">
           <span class="step-num">1</span>
-          <span>Divulgação</span>
-          <span class="step-device-tag">(Mobile)</span>
+          <span class="step-label">Divulgação</span>
         </button>
         <button type="button" class="step-btn" data-go-step="2">
           <span class="step-num">2</span>
-          <span>Login</span>
-          <span class="step-device-tag">(Mobile)</span>
+          <span class="step-label">Login</span>
         </button>
         <button type="button" class="step-btn" data-go-step="3">
           <span class="step-num">3</span>
-          <span>Guia do Cursista</span>
-          <span class="step-device-tag">(Desktop)</span>
+          <span class="step-label">Guia</span>
         </button>
         <button type="button" class="step-btn" data-go-step="4">
           <span class="step-num">4</span>
-          <span>Encontro 1</span>
-          <span class="step-device-tag">(Moodle)</span>
+          <span class="step-label">Encontro 1</span>
         </button>
       </nav>
 
       <div class="presenter-actions">
         <span id="deviceIndicator" class="device-indicator" aria-live="polite">
-          Smartphone · Mobile
+          <span class="device-dot" aria-hidden="true"></span>
+          <span id="deviceIndicatorLabel">Smartphone</span>
         </span>
-        <button type="button" id="restartBtn" class="btn-reset">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="reopenGuideMobileBtn" class="btn-chrome-guide tactile" aria-label="Abrir Guia do Cursista em PDF">
+          <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Guia</span>
+        </button>
+        <button type="button" id="restartBtn" class="btn-reset tactile" aria-label="Reiniciar protótipo">
+          <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
           </svg>
-          Reiniciar
+          <span class="btn-reset-label">Reiniciar</span>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Aviso discreto não-bloqueante na migração Mobile → Desktop -->
+  <div id="modeToast" class="mode-toast" role="status" aria-live="polite">
+    <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="#8EE068" stroke-width="2.2" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+      <line x1="8" y1="21" x2="16" y2="21"></line>
+      <line x1="12" y1="17" x2="12" y2="21"></line>
+    </svg>
+    <span>Visualização migrada para Desktop · Moodle</span>
+  </div>
+
   <!-- Palco principal -->
   <main class="stage">
+    <div id="stageAmbientPulse" class="stage-ambient-pulse" aria-hidden="true"></div>
     <div class="stage-caption">
       <p id="stageCaptionText" class="stage-caption-text">
-        <strong>Etapa 1 de 4 · Descoberta no Instagram:</strong> toque em <strong>Saiba mais</strong> abaixo da arte para acessar a página de login do curso.
+        <strong>Etapa 1 de 4 · Instagram:</strong> toque em <strong>Saiba mais</strong> abaixo da arte para acessar o login do curso.
       </p>
     </div>
 
     <div class="device-shell">
       <!-- ===================================================
-           MOLDURA SMARTPHONE (ETAPAS 1 E 2)
+           ETAPAS 1 E 2: SMARTPHONE (COM MOLDURA NO DESKTOP, FULLSCREEN NO CELULAR)
            =================================================== -->
-      <section id="mobileDevice" class="phone-frame device-frame" aria-label="Simulação em smartphone">
+      <section id="mobileDevice" class="phone-frame" aria-label="Simulação em smartphone">
         <div class="phone-screen">
           <div id="phoneStatusBar" class="phone-statusbar" aria-hidden="true">
             <span>18:49</span>
@@ -1912,27 +2849,28 @@
             </span>
           </div>
 
+          <div class="phone-views-stage">
           <!-- ETAPA 1: INSTAGRAM -->
           <div id="stepInstagram" class="ig-app">
-            <!-- Sub-view 1A: Post de divulgação (inicial) -->
-            <div id="igPostView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+            <!-- Sub-view 1A: Post de divulgação -->
+            <div id="igPostView" class="ig-view-pane">
               <div class="ig-topbar">
                 <div class="ig-topbar-left">
-                  <button type="button" id="openProfileFromBack" class="ig-icon-btn" aria-label="Ver perfil @uniconab_oficial">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <button type="button" id="openProfileFromBack" class="ig-icon-btn tactile" aria-label="Ver perfil @uniconab_oficial">
+                    <svg class="od-icon" style="--od-icon-size: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <line x1="19" y1="12" x2="5" y2="12"></line>
                       <polyline points="12 19 5 12 12 5"></polyline>
                     </svg>
                   </button>
                   <span class="ig-screen-title">Posts</span>
                 </div>
-                <button type="button" id="igFollowBtn" class="ig-follow-btn" aria-pressed="true">Seguindo</button>
+                <button type="button" id="igFollowBtn" class="ig-follow-btn tactile" aria-pressed="true">Seguindo</button>
               </div>
 
               <div class="ig-scroll">
                 <article aria-label="Publicação de divulgação do curso UniConab">
                   <div class="ig-post-header">
-                    <button type="button" id="openProfileFromAuthor" class="ig-author-btn" aria-label="Abrir perfil simulado @uniconab_oficial">
+                    <button type="button" id="openProfileFromAuthor" class="ig-author-btn tactile" aria-label="Abrir perfil simulado @uniconab_oficial">
                       <span class="ig-avatar-ring" aria-hidden="true">
                         <span class="ig-avatar-core">
                           <span class="av-logo">LOGO</span>
@@ -1949,8 +2887,8 @@
                       </span>
                     </button>
 
-                    <button type="button" class="ig-icon-btn" aria-label="Opções da publicação" title="Publicação simulada para protótipo">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <button type="button" class="ig-icon-btn tactile" aria-label="Opções da publicação" title="Publicação simulada para protótipo">
+                      <svg class="od-icon" style="--od-icon-size: 18px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <circle cx="5" cy="12" r="2"></circle>
                         <circle cx="12" cy="12" r="2"></circle>
                         <circle cx="19" cy="12" r="2"></circle>
@@ -1958,14 +2896,19 @@
                     </button>
                   </div>
 
-                  <!-- Arte oficial Peça 1 (1080 × 1080 px) -->
-                  <div class="ig-media-wrap">
+                  <!-- Peça 1 intacta (1080 × 1080 px) -->
+                  <div id="igMediaWrap" class="ig-media-wrap">
                     <img
                       src="assets/ThalissonCruz_banner.png"
                       alt="Banner do curso on-line Mercados de Carbono, Energias Renováveis e Agricultura Familiar — 18 horas — 8, 10 e 16 de dezembro, das 15h às 18h (horário de Brasília) — LOGO UniConab"
                       width="1080"
                       height="1080"
                     />
+                    <div id="igHeartBurst" class="ig-heart-burst" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="#FFFFFF">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                      </svg>
+                    </div>
                   </div>
 
                   <!-- CTA principal: Saiba mais -->
@@ -1976,31 +2919,31 @@
                     </span>
                     <span class="ig-cta-pill">
                       <span>Acessar</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6"></polyline>
                       </svg>
                     </span>
                   </button>
 
-                  <!-- Barra de interações estilo Instagram -->
+                  <!-- Barra de interações -->
                   <div class="ig-actions">
                     <div class="ig-actions-left">
-                      <button type="button" id="igLikeBtn" class="ig-action-btn" aria-pressed="false" aria-label="Curtir publicação">
-                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <button type="button" id="igLikeBtn" class="ig-action-btn tactile" aria-pressed="false" aria-label="Curtir publicação">
+                        <svg class="od-icon" style="--od-icon-size: 22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
                         <span id="igLikeCount">142</span>
                       </button>
 
-                      <button type="button" class="ig-action-btn" aria-label="Comentários">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <button type="button" class="ig-action-btn tactile" aria-label="Comentários">
+                        <svg class="od-icon" style="--od-icon-size: 21px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                         </svg>
                         <span>18</span>
                       </button>
 
-                      <button type="button" class="ig-action-btn" aria-label="Compartilhamentos">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <button type="button" class="ig-action-btn tactile" aria-label="Compartilhamentos">
+                        <svg class="od-icon" style="--od-icon-size: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <line x1="22" y1="2" x2="11" y2="13"></line>
                           <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                         </svg>
@@ -2008,8 +2951,8 @@
                       </button>
                     </div>
 
-                    <button type="button" id="igSaveBtn" class="ig-action-btn" aria-pressed="false" aria-label="Salvar publicação">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <button type="button" id="igSaveBtn" class="ig-action-btn tactile" aria-pressed="false" aria-label="Salvar publicação">
+                      <svg class="od-icon" style="--od-icon-size: 21px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                       </svg>
                     </button>
@@ -2031,12 +2974,12 @@
               </div>
             </div>
 
-            <!-- Sub-view 1B: Perfil simulado @uniconab_oficial (inspirado nos prints, 100% seguro com LOGO) -->
-            <div id="igProfileView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;">
+            <!-- Sub-view 1B: Perfil simulado @uniconab_oficial -->
+            <div id="igProfileView" class="ig-view-pane" hidden>
               <div class="ig-topbar">
                 <div class="ig-topbar-left">
-                  <button type="button" id="backToPostBtn" class="ig-icon-btn" aria-label="Voltar para a publicação do curso">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <button type="button" id="backToPostBtn" class="ig-icon-btn tactile" aria-label="Voltar para a publicação do curso">
+                    <svg class="od-icon" style="--od-icon-size: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <line x1="19" y1="12" x2="5" y2="12"></line>
                       <polyline points="12 19 5 12 12 5"></polyline>
                     </svg>
@@ -2072,14 +3015,14 @@
                   </div>
 
                   <div class="ig-profile-actions">
-                    <button type="button" id="profileGoPostBtn" class="ig-prof-btn is-primary">Abrir divulgação</button>
-                    <button type="button" id="profileGoLoginBtn" class="ig-prof-btn">Acessar Moodle</button>
+                    <button type="button" id="profileGoPostBtn" class="ig-prof-btn is-primary tactile">Abrir divulgação</button>
+                    <button type="button" id="profileGoLoginBtn" class="ig-prof-btn tactile">Acessar Moodle</button>
                   </div>
                 </div>
 
                 <div class="ig-grid-tabs" aria-hidden="true">
                   <div class="ig-grid-tab is-active">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="od-icon" style="--od-icon-size: 19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="3" y="3" width="7" height="7"></rect>
                       <rect x="14" y="3" width="7" height="7"></rect>
                       <rect x="14" y="14" width="7" height="7"></rect>
@@ -2087,12 +3030,12 @@
                     </svg>
                   </div>
                   <div class="ig-grid-tab">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="od-icon" style="--od-icon-size: 19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                   </div>
                   <div class="ig-grid-tab">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="od-icon" style="--od-icon-size: 19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                       <circle cx="12" cy="7" r="4"></circle>
                     </svg>
@@ -2100,8 +3043,8 @@
                 </div>
 
                 <div class="ig-grid">
-                  <button type="button" id="gridLatestPostBtn" class="ig-grid-item" aria-label="Abrir publicação do curso Mercados de Carbono">
-                    <img src="assets/ThalissonCruz_banner.png" alt="Banner do curso Mercados de Carbono" />
+                  <button type="button" id="gridLatestPostBtn" class="ig-grid-item tactile" aria-label="Abrir publicação do curso Mercados de Carbono">
+                    <img src="assets/ThalissonCruz_banner.png" alt="Banner do curso Mercados de Carbono" width="1080" height="1080" />
                     <span class="ig-grid-badge">Novo</span>
                   </button>
                   <div class="ig-grid-item">
@@ -2139,17 +3082,17 @@
             </div>
           </div>
 
-          <!-- ETAPA 2: LOGIN DO CURSO (NO SMARTPHONE) -->
+          <!-- ETAPA 2: LOGIN DO CURSO -->
           <div id="stepLogin" class="mobile-browser" hidden>
             <div class="mobile-urlbar">
-              <button type="button" id="backToInstagramBtn" class="mobile-back-btn" aria-label="Voltar para o Instagram">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" id="backToInstagramBtn" class="mobile-back-btn tactile" aria-label="Voltar para o Instagram">
+                <svg class="od-icon" style="--od-icon-size: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
                   <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
               </button>
               <div class="url-pill" aria-label="Endereço simulado">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <svg class="od-icon" style="--od-icon-size: 12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
@@ -2158,60 +3101,64 @@
             </div>
 
             <div class="login-scroll">
-              <div class="login-hero-card">
-                <div class="login-hero-brand">
-                  <span class="logo-badge-dark">LOGO</span>
-                  <span class="login-course-pill">Curso on-line · 18 horas</span>
-                </div>
-                <h2>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</h2>
-                <p class="login-hero-meta">8, 10 e 16 de dezembro · 15h às 18h (horário de Brasília)</p>
-              </div>
-
-              <div class="login-form-card">
-                <h3 class="login-form-title">Acesso à UniConab</h3>
-                <p class="login-form-sub">Entre na UniConab com seu login e senha da rede da Conab.</p>
-
-                <div class="demo-banner" role="note">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex:none;margin-top:1px" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span><strong>Acesso demonstrativo preenchido:</strong> clique direto no botão abaixo para simular a entrada no curso.</span>
+              <div class="login-content-inner">
+                <div class="login-hero-card">
+                  <div class="login-hero-brand">
+                    <span class="logo-badge-dark">LOGO</span>
+                    <span class="login-course-pill">Curso on-line · 18 horas</span>
+                  </div>
+                  <h2>Mercados de Carbono, Energias Renováveis e Agricultura Familiar</h2>
+                  <p class="login-hero-meta">8, 10 e 16 de dezembro · 15h às 18h (horário de Brasília)</p>
                 </div>
 
-                <form id="loginForm">
-                  <div class="field-group">
-                    <label for="loginUser" class="field-label">Login da rede Conab</label>
-                    <input id="loginUser" name="user" type="text" class="field-input" value="cursista.conab" autocomplete="username" required />
-                  </div>
-                  <div class="field-group">
-                    <label for="loginPass" class="field-label">Senha institucional</label>
-                    <input id="loginPass" name="pass" type="password" class="field-input" value="uniconab2026" autocomplete="current-password" required />
-                  </div>
-                  <button type="submit" id="accessCourseBtn" class="login-submit-btn">
-                    <span>Acessar o curso</span>
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                      <polyline points="12 5 19 12 12 19"></polyline>
+                <div class="login-form-card">
+                  <h3 class="login-form-title">Acesso à UniConab</h3>
+                  <p class="login-form-sub">Entre na UniConab com seu login e senha da rede da Conab.</p>
+
+                  <div class="demo-banner" role="note">
+                    <svg class="od-icon" style="--od-icon-size: 16px; margin-top: 1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
                     </svg>
-                  </button>
-                </form>
+                    <span><strong>Acesso demonstrativo preenchido:</strong> clique direto no botão abaixo para simular a entrada no curso.</span>
+                  </div>
 
-                <p class="desktop-handoff-note">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                    <line x1="8" y1="21" x2="16" y2="21"></line>
-                    <line x1="12" y1="17" x2="12" y2="21"></line>
-                  </svg>
-                  <span>Ao acessar, o fluxo migra para visualização Desktop do Moodle.</span>
+                  <form id="loginForm">
+                    <div class="field-group">
+                      <label for="loginUser" class="field-label">Login da rede Conab</label>
+                      <input id="loginUser" name="user" type="text" class="field-input" value="cursista.conab" autocomplete="username" autocapitalize="none" autocorrect="off" enterkeyhint="next" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="loginPass" class="field-label">Senha institucional</label>
+                      <input id="loginPass" name="pass" type="password" class="field-input" value="uniconab2026" autocomplete="current-password" enterkeyhint="go" required />
+                    </div>
+                    <button type="submit" id="accessCourseBtn" class="login-submit-btn tactile">
+                      <span class="btn-spinner" aria-hidden="true"></span>
+                      <span class="btn-submit-label">Acessar o curso</span>
+                      <svg class="od-icon" style="--od-icon-size: 17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </button>
+                  </form>
+
+                  <p class="desktop-handoff-note">
+                    <svg id="handoffNoteIcon" class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                      <line x1="8" y1="21" x2="16" y2="21"></line>
+                      <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    <span id="loginHandoffNoteText">Ao acessar, o fluxo migra para visualização Desktop do Moodle.</span>
+                  </p>
+                </div>
+
+                <p class="login-support">
+                  Dúvidas sobre acesso? <a href="mailto:uniconab@conab.gov.br">uniconab@conab.gov.br</a>
                 </p>
               </div>
-
-              <p class="login-support">
-                Dúvidas sobre acesso? <a href="mailto:uniconab@conab.gov.br">uniconab@conab.gov.br</a>
-              </p>
             </div>
+          </div>
           </div>
 
           <div id="phoneHomeBar" class="phone-home-bar" aria-hidden="true">
@@ -2221,9 +3168,9 @@
       </section>
 
       <!-- ===================================================
-           MOLDURA DESKTOP BROWSER (ETAPAS 3 E 4)
+           ETAPAS 3 E 4: MOODLE (DESKTOP NO COMPUTADOR, RESPONSIVO FULLSCREEN NO CELULAR)
            =================================================== -->
-      <section id="desktopDevice" class="desktop-frame device-frame" aria-label="Simulação em ambiente Desktop Moodle" hidden>
+      <section id="desktopDevice" class="desktop-frame" aria-label="Ambiente do curso no Moodle UniConab" hidden>
         <div class="browser-chrome">
           <div class="window-dots" aria-hidden="true">
             <span class="dot-r"></span>
@@ -2231,19 +3178,19 @@
             <span class="dot-g"></span>
           </div>
           <div class="browser-url" aria-label="Endereço simulado no Moodle">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3D7E20" stroke-width="2.2" aria-hidden="true">
+            <svg class="od-icon" style="--od-icon-size: 13px;" viewBox="0 0 24 24" fill="none" stroke="#3D7E20" stroke-width="2.2" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
             <span>moodle.uniconab.gov.br/course/view.php?id=2026&amp;encontro=1</span>
           </div>
           <div class="browser-actions">
-            <button type="button" id="reopenGuideTopBtn" class="browser-guide-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <button type="button" id="reopenGuideTopBtn" class="browser-guide-btn tactile">
+              <svg class="od-icon" style="--od-icon-size: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
               </svg>
-              Guia do Cursista (PDF)
+              <span>Guia do Cursista (PDF)</span>
             </button>
           </div>
         </div>
@@ -2260,29 +3207,6 @@
     </div>
   </main>
 
-  <!-- Feedback de transição Mobile → Desktop -->
-  <div id="handoffOverlay" class="handoff-toast" hidden role="status" aria-live="polite">
-    <div class="handoff-card">
-      <div class="handoff-icons" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="6" y="2" width="12" height="20" rx="2"></rect>
-          <line x1="12" y1="18" x2="12.01" y2="18"></line>
-        </svg>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D7E20" stroke-width="2.5">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-          <line x1="8" y1="21" x2="16" y2="21"></line>
-          <line x1="12" y1="17" x2="12" y2="21"></line>
-        </svg>
-      </div>
-      <h3>Migrando para o ambiente Desktop</h3>
-      <p>Autenticação concluída. Abrindo o Guia do Cursista antes de iniciar o Encontro 1 no Moodle…</p>
-    </div>
-  </div>
-
   <!-- ETAPA 3: POP-UP NATIVO (<dialog>) OBRIGATÓRIO DO GUIA DO CURSISTA -->
   <dialog id="guideOnboardingDialog" class="guide-modal" closedby="none" aria-labelledby="guideDialogTitle">
     <div class="guide-modal-head">
@@ -2294,14 +3218,14 @@
         <a
           href="assets/ThalissonCruz_guia.pdf"
           download="ThalissonCruz_guia.pdf"
-          class="btn-pdf-download"
+          class="btn-pdf-download tactile"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="od-icon" style="--od-icon-size: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          Baixar PDF (A4)
+          <span>PDF<span class="pdf-extra-label"> (A4)</span></span>
         </a>
       </div>
     </div>
@@ -2310,30 +3234,36 @@
       <aside class="guide-sidebar" aria-label="Páginas do Guia do Cursista">
         <p class="guide-sidebar-label">3 páginas do guia oficial</p>
 
-        <button type="button" class="page-thumb-btn" data-guide-page="1" aria-current="page">
-          <img class="page-thumb-img" src="assets/guia-pagina-1.jpg" alt="Miniatura da página 1 — Capa do Guia do Cursista" />
-          <span>
-            <span class="page-thumb-title">Página 1 · Capa</span>
+        <button type="button" class="page-thumb-btn tactile" data-guide-page="1" aria-current="page">
+          <img class="page-thumb-img" src="assets/guia-pagina-1.jpg" alt="Miniatura da página 1 — Capa do Guia do Cursista" width="1190" height="1683" />
+          <span class="page-thumb-meta">
+            <span class="page-thumb-head">
+              <span class="page-thumb-title">Pág. 1 · Capa</span>
+              <span class="page-seen-tag" data-seen-badge="1">✓</span>
+            </span>
             <span class="page-thumb-desc">Identificação oficial do curso UniConab</span>
-            <span class="page-seen-tag" data-seen-badge="1">✓ Vista</span>
           </span>
         </button>
 
-        <button type="button" class="page-thumb-btn" data-guide-page="2">
-          <img class="page-thumb-img" src="assets/guia-pagina-2.jpg" alt="Miniatura da página 2 — O curso, encontros e carga horária" />
-          <span>
-            <span class="page-thumb-title">Página 2 · O curso</span>
+        <button type="button" class="page-thumb-btn tactile" data-guide-page="2">
+          <img class="page-thumb-img" src="assets/guia-pagina-2.jpg" alt="Miniatura da página 2 — O curso, encontros e carga horária" width="1190" height="1683" />
+          <span class="page-thumb-meta">
+            <span class="page-thumb-head">
+              <span class="page-thumb-title">Pág. 2 · O curso</span>
+              <span class="page-seen-tag" data-seen-badge="2" hidden>✓</span>
+            </span>
             <span class="page-thumb-desc">Apresentação, datas (08, 10 e 16/12) e 18h</span>
-            <span class="page-seen-tag" data-seen-badge="2" hidden>✓ Vista</span>
           </span>
         </button>
 
-        <button type="button" class="page-thumb-btn" data-guide-page="3">
-          <img class="page-thumb-img" src="assets/guia-pagina-3.jpg" alt="Miniatura da página 3 — Acesso, certificado e dúvidas" />
-          <span>
-            <span class="page-thumb-title">Página 3 · Como participar</span>
+        <button type="button" class="page-thumb-btn tactile" data-guide-page="3">
+          <img class="page-thumb-img" src="assets/guia-pagina-3.jpg" alt="Miniatura da página 3 — Acesso, certificado e dúvidas" width="1190" height="1683" />
+          <span class="page-thumb-meta">
+            <span class="page-thumb-head">
+              <span class="page-thumb-title">Pág. 3 · Participar</span>
+              <span class="page-seen-tag" data-seen-badge="3" hidden>✓</span>
+            </span>
             <span class="page-thumb-desc">Acesso, certificado (17/12) e suporte</span>
-            <span class="page-seen-tag" data-seen-badge="3" hidden>✓ Vista</span>
           </span>
         </button>
 
@@ -2346,24 +3276,72 @@
         </div>
       </aside>
 
-      <div class="guide-viewer">
+      <div id="guideViewer" class="guide-viewer">
         <div class="guide-viewer-toolbar">
           <span id="viewerPageLabel" class="viewer-page-pill">Página 1 de 3 · Capa</span>
           <div class="viewer-nav-group">
-            <button type="button" id="guidePrevBtn" class="btn-viewer-mini" disabled>← Anterior</button>
-            <button type="button" id="guideNextBtn" class="btn-viewer-mini">Próxima →</button>
-            <button type="button" id="guideZoomBtn" class="btn-viewer-mini" aria-pressed="false">Ampliar</button>
+            <button type="button" id="guidePrevBtn" class="btn-viewer-mini tactile" disabled>← Anterior</button>
+            <button type="button" id="guideNextBtn" class="btn-viewer-mini tactile">Próxima →</button>
+            <button type="button" id="guideZoomBtn" class="btn-viewer-mini tactile" aria-pressed="false">Ampliar</button>
           </div>
         </div>
 
-        <div class="guide-page-stage">
-          <img
-            id="guidePageImg"
-            class="guide-page-img"
-            src="assets/guia-pagina-1.jpg"
-            alt="Página 1 do Guia do Cursista — Capa do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar"
-          />
+        <div class="guide-book-stage">
+          <div id="guideFolio" class="guide-folio" data-page="1">
+            <div class="folio-stack-right" aria-hidden="true"></div>
+            <div class="folio-stack-left" aria-hidden="true"></div>
+
+            <div class="folio-sheet folio-base">
+              <img
+                id="guidePageImg"
+                class="folio-page-img"
+                src="assets/guia-pagina-1.jpg"
+                alt="Página 1 do Guia do Cursista — Capa do curso Mercados de Carbono, Energias Renováveis e Agricultura Familiar"
+                width="1190"
+                height="1683"
+              />
+              <div class="folio-spine-shadow" aria-hidden="true"></div>
+              <div id="folioUnderShadow" class="folio-under-shadow" aria-hidden="true"></div>
+            </div>
+
+            <div id="folioFlipLeaf" class="folio-flip-leaf" aria-hidden="true" hidden>
+              <div class="folio-face folio-face-front">
+                <img
+                  id="folioFlipImg"
+                  class="folio-page-img"
+                  src="assets/guia-pagina-1.jpg"
+                  alt=""
+                  width="1190"
+                  height="1683"
+                />
+                <div class="folio-spine-shadow" aria-hidden="true"></div>
+                <div id="folioFlipSheen" class="folio-flip-sheen" aria-hidden="true"></div>
+                <div class="folio-flip-edge" aria-hidden="true"></div>
+              </div>
+              <div class="folio-face folio-face-back">
+                <img
+                  id="folioFlipBackImg"
+                  class="folio-back-bleed"
+                  src="assets/guia-pagina-1.jpg"
+                  alt=""
+                  width="1190"
+                  height="1683"
+                />
+                <div class="folio-back-shade" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <button type="button" id="folioPrevHit" class="folio-edge-hit is-prev" aria-label="Folhear para página anterior" hidden>
+              <span class="folio-edge-badge" aria-hidden="true">←</span>
+            </button>
+            <button type="button" id="folioNextHit" class="folio-edge-hit is-next" aria-label="Folhear para próxima página">
+              <span class="folio-corner-curl" aria-hidden="true"></span>
+              <span class="folio-edge-badge" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
+
+        <p class="viewer-flip-hint">Clique nas bordas da folha ou use ← → para folhear</p>
       </div>
     </div>
 
@@ -2372,10 +3350,10 @@
         Leia as 3 páginas do guia antes de iniciar ou avance direto para o Encontro 1.
       </div>
       <div class="guide-foot-actions">
-        <button type="button" id="skipGuideBtn" class="btn-ghost">Ir direto para o Encontro 1</button>
-        <button type="button" id="primaryGuideBtn" class="btn-primary-guide" aria-describedby="guideFootNote" autofocus>
+        <button type="button" id="skipGuideBtn" class="btn-ghost tactile">Ir direto</button>
+        <button type="button" id="primaryGuideBtn" class="btn-primary-guide tactile" aria-describedby="guideFootNote" autofocus>
           <span>Próxima página (2/3)</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="od-icon" style="--od-icon-size: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -2391,9 +3369,9 @@
   <script>
     (() => {
       const state = {
-        step: 1, // 1: Instagram (Mobile), 2: Login (Mobile), 3: Guia Pop-up (Desktop), 4: Moodle (Desktop)
+        step: 1,
         highestStep: 1,
-        igSubView: 'post', // 'post' | 'profile'
+        igSubView: 'post',
         liked: false,
         saved: false,
         following: true,
@@ -2401,7 +3379,8 @@
         guidePage: 1,
         seenPages: new Set([1]),
         guideZoomed: false,
-        guideOpenedFromMoodle: false
+        guideOpenedFromMoodle: false,
+        lastGuideTrigger: null
       };
 
       const GUIDE_META = {
@@ -2412,24 +3391,40 @@
         },
         2: {
           src: 'assets/guia-pagina-2.jpg',
-          label: 'Página 2 de 3 · O curso, encontros e carga horária',
+          label: 'Página 2 de 3 · O curso e encontros',
           alt: 'Página 2 do Guia do Cursista — Apresentação, datas dos encontros (08/12, 10/12 e 16/12) e carga horária de 18 horas'
         },
         3: {
           src: 'assets/guia-pagina-3.jpg',
-          label: 'Página 3 de 3 · Acesso, certificado e dúvidas',
+          label: 'Página 3 de 3 · Acesso e certificado',
           alt: 'Página 3 do Guia do Cursista — Como participar, regras do certificado a partir de 17/12, e-mail uniconab@conab.gov.br e fonte das imagens'
         }
       };
 
-      const CAPTIONS = {
-        1: '<strong>Etapa 1 de 4 · Descoberta no Instagram (Mobile):</strong> toque em <strong>Saiba mais</strong> abaixo da arte para seguir para o login do curso.',
-        2: '<strong>Etapa 2 de 4 · Acesso ao curso (Mobile → Desktop):</strong> clique em <strong>Acessar o curso</strong> para autenticar e migrar automaticamente para o formato Desktop.',
-        3: '<strong>Etapa 3 de 4 · Onboarding obrigatório (Desktop):</strong> o pop-up do <strong>Guia do Cursista</strong> abre antes de qualquer interação no Moodle.',
-        4: '<strong>Etapa 4 de 4 · Encontro 1 no Moodle (Desktop):</strong> interaja livremente com a trilha de 1 a 5, progresso e atividades — ou reabra o Guia a qualquer momento.'
+      const CAPTIONS_DESKTOP = {
+        1: '<strong>Etapa 1 de 4 · Instagram (Mobile):</strong> toque em <strong>Saiba mais</strong> abaixo da arte para seguir para o login do curso.',
+        2: '<strong>Etapa 2 de 4 · Login (Mobile → Desktop):</strong> clique em <strong>Acessar o curso</strong> para autenticar e migrar para o formato Desktop.',
+        3: '<strong>Etapa 3 de 4 · Guia do Cursista:</strong> o pop-up obrigatório abre antes de qualquer interação no Moodle.',
+        4: '<strong>Etapa 4 de 4 · Encontro 1 no Moodle:</strong> explore a trilha de 1 a 5, o progresso e reabra o Guia quando quiser.'
       };
 
       // Elements
+      const journeyNav = document.getElementById('journeyNav');
+      const stepIndicator = document.getElementById('stepIndicator');
+      const stepButtons = Array.from(document.querySelectorAll('[data-go-step]'));
+      const deviceIndicator = document.getElementById('deviceIndicator');
+      const deviceIndicatorLabel = document.getElementById('deviceIndicatorLabel');
+      const stageCaptionText = document.getElementById('stageCaptionText');
+      const stageAmbientPulse = document.getElementById('stageAmbientPulse');
+      const modeToast = document.getElementById('modeToast');
+      const loginHandoffNoteText = document.getElementById('loginHandoffNoteText');
+      const handoffNoteIcon = document.getElementById('handoffNoteIcon');
+      const saibaMaisBtn = document.getElementById('saibaMaisBtn');
+      const igMediaWrap = document.getElementById('igMediaWrap');
+      const igHeartBurst = document.getElementById('igHeartBurst');
+      const loginFormCard = document.querySelector('.login-form-card');
+      const browserChrome = document.querySelector('.browser-chrome');
+
       const mobileDevice = document.getElementById('mobileDevice');
       const desktopDevice = document.getElementById('desktopDevice');
       const stepInstagram = document.getElementById('stepInstagram');
@@ -2438,15 +3433,23 @@
       const igProfileView = document.getElementById('igProfileView');
       const phoneStatusBar = document.getElementById('phoneStatusBar');
       const phoneHomeBar = document.getElementById('phoneHomeBar');
-      const deviceIndicator = document.getElementById('deviceIndicator');
-      const stageCaptionText = document.getElementById('stageCaptionText');
-      const handoffOverlay = document.getElementById('handoffOverlay');
-      const stepButtons = Array.from(document.querySelectorAll('[data-go-step]'));
+
+      const reopenGuideTopBtn = document.getElementById('reopenGuideTopBtn');
+      const reopenGuideMobileBtn = document.getElementById('reopenGuideMobileBtn');
 
       // Guide dialog elements
       const guideDialog = document.getElementById('guideOnboardingDialog');
       const guideModeBadge = document.getElementById('guideModeBadge');
+      const guideViewer = document.getElementById('guideViewer');
+      const guideFolio = document.getElementById('guideFolio');
       const guidePageImg = document.getElementById('guidePageImg');
+      const folioFlipLeaf = document.getElementById('folioFlipLeaf');
+      const folioFlipImg = document.getElementById('folioFlipImg');
+      const folioFlipBackImg = document.getElementById('folioFlipBackImg');
+      const folioFlipSheen = document.getElementById('folioFlipSheen');
+      const folioUnderShadow = document.getElementById('folioUnderShadow');
+      const folioPrevHit = document.getElementById('folioPrevHit');
+      const folioNextHit = document.getElementById('folioNextHit');
       const viewerPageLabel = document.getElementById('viewerPageLabel');
       const guidePrevBtn = document.getElementById('guidePrevBtn');
       const guideNextBtn = document.getElementById('guideNextBtn');
@@ -2454,11 +3457,279 @@
       const primaryGuideBtn = document.getElementById('primaryGuideBtn');
       const skipGuideBtn = document.getElementById('skipGuideBtn');
       const guideFootNote = document.getElementById('guideFootNote');
+      const guideFootActions = document.querySelector('.guide-foot-actions');
       const thumbButtons = Array.from(document.querySelectorAll('[data-guide-page]'));
+      const accessCourseBtn = document.getElementById('accessCourseBtn');
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isNativeMobileMQ = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse) and (max-width: 900px)');
 
-      function updateStepperUI() {
+      // Brand Motion Identity — UniConab Corporate-Refined + Paper Physics
+      const EASE_STANDARD = 'cubic-bezier(0.2, 0, 0, 1)';
+      const EASE_ENTER = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
+      const EASE_EXIT = 'cubic-bezier(0.3, 0, 1, 1)';
+      const EASE_FOLIO = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const EASE_POP = 'cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+
+      let toastTimer = null;
+      let ctaSheenTimer = null;
+      let guideOpenDelayTimer = null;
+      let loginSubmitTimer = null;
+      let navToken = 0;
+      let viewToken = 0;
+      let flipToken = 0;
+      let renderedGuidePage = 1;
+      let lastDesktopStage = false;
+      let activeFlipAnims = [];
+      let activeViewAnims = [];
+      let activeDeviceAnims = [];
+
+      // Pré-carrega as 3 páginas do Guia para eliminar engasgos no primeiro folhear 3D
+      Object.values(GUIDE_META).forEach((item) => {
+        const img = new Image();
+        img.src = item.src;
+      });
+
+      function cancelAnims(list) {
+        while (list.length > 0) {
+          const anim = list.pop();
+          try { anim.cancel(); } catch (_) {}
+        }
+      }
+
+      // Top-layer discrete display exit detection (Modern Web Guidance)
+      let supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS || !window.CSS.supports || !window.CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      }
+
+      function supportsTopLayerExit() {
+        return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
+      }
+
+      async function closeGuideAnimated(returnValue = 'confirmed') {
+        if (!guideDialog.open) return;
+        if (prefersReducedMotion.matches || supportsTopLayerExit()) {
+          guideDialog.close(returnValue);
+          return;
+        }
+        guideDialog.setAttribute('data-closing', '');
+        const animations = guideDialog.getAnimations ? guideDialog.getAnimations({ subtree: true }) : [];
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((resolve) => window.setTimeout(resolve, 260))
+          ]);
+        } else {
+          await new Promise((resolve) => window.setTimeout(resolve, 200));
+        }
+        if (!guideDialog.hasAttribute('data-closing')) return;
+        guideDialog.removeAttribute('data-closing');
+        if (guideDialog.open) {
+          guideDialog.close(returnValue);
+        }
+      }
+
+      // Transição direcional sobreposta (push/pop) com sombra de profundidade entre telas do smartphone
+      function transitionPhoneViews(outgoingEl, incomingEl, direction = 1, instant = false) {
+        viewToken += 1;
+        const token = viewToken;
+        cancelAnims(activeViewAnims);
+
+        [outgoingEl, incomingEl].forEach((el) => {
+          if (el) el.classList.remove('view-layer-exiting', 'is-pop', 'view-layer-entering', 'is-push');
+        });
+
+        if (!incomingEl) return;
+
+        if (instant || !outgoingEl || outgoingEl === incomingEl || typeof incomingEl.animate !== 'function') {
+          if (outgoingEl && outgoingEl !== incomingEl) outgoingEl.hidden = true;
+          incomingEl.hidden = false;
+          return;
+        }
+
+        incomingEl.hidden = false;
+        outgoingEl.hidden = false;
+        outgoingEl.classList.add('view-layer-exiting');
+        if (direction < 0) outgoingEl.classList.add('is-pop');
+        incomingEl.classList.add('view-layer-entering');
+        if (direction >= 0) incomingEl.classList.add('is-push');
+
+        const reduced = prefersReducedMotion.matches;
+        const duration = reduced ? 140 : (direction >= 0 ? 310 : 275);
+        const easing = direction >= 0 ? EASE_ENTER : EASE_STANDARD;
+
+        const outFrames = reduced
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : (direction >= 0
+              ? [{ opacity: 1, transform: 'translateX(0) scale(1)' }, { opacity: 0.45, transform: 'translateX(-18%) scale(0.98)' }]
+              : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0.92, transform: 'translateX(100%)' }]);
+
+        const inFrames = reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : (direction >= 0
+              ? [{ opacity: 0.96, transform: 'translateX(100%)' }, { opacity: 1, transform: 'translateX(0)' }]
+              : [{ opacity: 0.52, transform: 'translateX(-18%) scale(0.98)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }]);
+
+        const animOut = outgoingEl.animate(outFrames, { duration, easing, fill: 'forwards' });
+        const animIn = incomingEl.animate(inFrames, { duration, easing, fill: 'forwards' });
+        activeViewAnims.push(animOut, animIn);
+
+        Promise.allSettled([animOut.finished, animIn.finished]).then(() => {
+          if (token !== viewToken) return;
+          outgoingEl.hidden = true;
+          outgoingEl.classList.remove('view-layer-exiting', 'is-pop');
+          incomingEl.classList.remove('view-layer-entering', 'is-push');
+          try { animOut.cancel(); } catch (_) {}
+          try { animIn.cancel(); } catch (_) {}
+        });
+      }
+
+      // Micro-animação tátil com overshoot leve controlado (ícones e selos leves)
+      function popElement(el, scale = 1.24) {
+        if (!el || prefersReducedMotion.matches || typeof el.animate !== 'function') return;
+        el.animate(
+          [
+            { transform: 'scale(0.86)' },
+            { transform: `scale(${scale})`, offset: 0.48 },
+            { transform: 'scale(1)' }
+          ],
+          { duration: 280, easing: EASE_POP }
+        );
+      }
+
+      // Guard/Error Shake (Corporate — firme, 2 oscilações, zero overshoot)
+      function shakeElement(el) {
+        if (!el || prefersReducedMotion.matches || typeof el.animate !== 'function') return;
+        el.animate(
+          [
+            { transform: 'translateX(0)' },
+            { transform: 'translateX(-6px)', offset: 0.2 },
+            { transform: 'translateX(6px)', offset: 0.45 },
+            { transform: 'translateX(-4px)', offset: 0.7 },
+            { transform: 'translateX(2px)', offset: 0.88 },
+            { transform: 'translateX(0)' }
+          ],
+          { duration: 320, easing: 'ease-in-out' }
+        );
+      }
+
+      // Halo ambiente discreto durante a migração Mobile ↔ Desktop (camada 3)
+      function triggerStageAmbientPulse() {
+        if (!stageAmbientPulse || prefersReducedMotion.matches || isNativeMobileMQ.matches || typeof stageAmbientPulse.animate !== 'function') return;
+        stageAmbientPulse.animate(
+          [
+            { opacity: 0, transform: 'scale(0.76)' },
+            { opacity: 1, transform: 'scale(1.04)', offset: 0.42 },
+            { opacity: 0, transform: 'scale(1.18)' }
+          ],
+          { duration: 540, easing: EASE_ENTER }
+        );
+      }
+
+      // Brilho único direcional no CTA "Saiba mais" ao chegar na etapa 1 (nunca loop infinito)
+      function scheduleCtaOneShotSheen() {
+        window.clearTimeout(ctaSheenTimer);
+        if (!saibaMaisBtn || prefersReducedMotion.matches) return;
+        saibaMaisBtn.classList.remove('is-sheen');
+        ctaSheenTimer = window.setTimeout(() => {
+          if (state.step !== 1 || state.igSubView !== 'post' || prefersReducedMotion.matches) return;
+          void saibaMaisBtn.offsetWidth;
+          saibaMaisBtn.classList.add('is-sheen');
+        }, 900);
+      }
+
+      // Follow-through leve do formulário de login (sem bloquear clique)
+      function animateLoginArrival(instant = false) {
+        if (instant || !loginFormCard || prefersReducedMotion.matches || typeof loginFormCard.animate !== 'function') return;
+        loginFormCard.animate(
+          [
+            { opacity: 0.45, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ],
+          { duration: 280, delay: 45, easing: EASE_ENTER, fill: 'backwards' }
+        );
+      }
+
+      // Micro-cascata contida (<200ms) no grid do perfil do Instagram
+      function animateProfileGrid() {
+        if (prefersReducedMotion.matches) return;
+        const tiles = Array.from(igProfileView.querySelectorAll('.ig-grid-item')).slice(0, 3);
+        tiles.forEach((tile, i) => {
+          if (typeof tile.animate !== 'function') return;
+          tile.animate(
+            [
+              { opacity: 0.4, transform: 'translateY(8px) scale(0.97)' },
+              { opacity: 1, transform: 'translateY(0) scale(1)' }
+            ],
+            { duration: 220, delay: 40 + i * 28, easing: EASE_ENTER, fill: 'backwards' }
+          );
+        });
+      }
+
+      function animateCaptionSwap(html, instant = false) {
+        if (stageCaptionText.innerHTML === html) return;
+        stageCaptionText.innerHTML = html;
+        if (instant || typeof stageCaptionText.animate !== 'function') return;
+        if (prefersReducedMotion.matches) {
+          stageCaptionText.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+          return;
+        }
+        stageCaptionText.animate(
+          [
+            { opacity: 0, transform: 'translateY(6px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ],
+          { duration: 240, easing: EASE_ENTER }
+        );
+      }
+
+      function showModeToast() {
+        if (isNativeMobileMQ.matches || prefersReducedMotion.matches) return;
+        modeToast.classList.add('is-visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          modeToast.classList.remove('is-visible');
+        }, 2300);
+      }
+
+      function positionStepIndicator(instant = false) {
+        const activeBtn = stepButtons.find((btn) => Number(btn.dataset.goStep) === state.step);
+        if (!activeBtn) return;
+        if (instant) {
+          stepIndicator.classList.remove('is-animated');
+        } else {
+          stepIndicator.classList.add('is-animated');
+        }
+        stepIndicator.style.width = `${activeBtn.offsetWidth}px`;
+        stepIndicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+        stepIndicator.style.opacity = '1';
+      }
+
+      function syncResponsiveCopy() {
+        const nativeMobile = isNativeMobileMQ.matches;
+        if (nativeMobile) {
+          loginHandoffNoteText.textContent = 'Ao acessar, o Guia do Cursista abre antes do Encontro 1 no Moodle.';
+          handoffNoteIcon.style.display = 'none';
+        } else {
+          loginHandoffNoteText.textContent = 'Ao acessar, o fluxo migra para visualização Desktop do Moodle.';
+          handoffNoteIcon.style.display = '';
+        }
+        positionStepIndicator(true);
+      }
+
+      function updateStepperUI(instant = false) {
         stepButtons.forEach((btn) => {
           const n = Number(btn.dataset.goStep);
           if (n === state.step) {
@@ -2469,122 +3740,466 @@
           btn.classList.toggle('is-done', n < state.step || (n < state.highestStep && n !== state.step));
         });
 
-        const isDesktop = state.step >= 3;
-        deviceIndicator.textContent = isDesktop ? 'Desktop · Moodle (1366px)' : 'Smartphone · Mobile';
-        deviceIndicator.classList.toggle('is-desktop', isDesktop);
-        stageCaptionText.innerHTML = CAPTIONS[state.step];
+        document.body.classList.toggle('is-step-4', state.step === 4);
+
+        const isDesktopStage = state.step >= 3;
+        const deviceChanged = isDesktopStage !== lastDesktopStage;
+        lastDesktopStage = isDesktopStage;
+        deviceIndicatorLabel.textContent = isDesktopStage ? 'Desktop · 1366px' : 'Smartphone';
+        deviceIndicator.classList.toggle('is-desktop', isDesktopStage);
+        if (deviceChanged && !instant && !prefersReducedMotion.matches && typeof deviceIndicator.animate === 'function') {
+          deviceIndicator.animate(
+            [
+              { transform: 'scale(0.95)' },
+              { transform: 'scale(1.04)', offset: 0.5 },
+              { transform: 'scale(1)' }
+            ],
+            { duration: 260, easing: EASE_POP }
+          );
+        }
+        animateCaptionSwap(CAPTIONS_DESKTOP[state.step], instant);
+
+        requestAnimationFrame(() => positionStepIndicator(instant));
       }
 
-      function renderIgSubView() {
+      function renderIgSubView(direction = 1, instant = false) {
         const showPost = state.igSubView === 'post';
-        igPostView.hidden = !showPost;
-        igProfileView.hidden = showPost;
+        const incoming = showPost ? igPostView : igProfileView;
+        const outgoing = showPost ? igProfileView : igPostView;
+        if (instant || outgoing.hidden) {
+          igPostView.hidden = !showPost;
+          igProfileView.hidden = showPost;
+          return;
+        }
+        transitionPhoneViews(outgoing, incoming, direction, false);
+        if (!showPost) animateProfileGrid();
       }
 
-      function renderGuidePage() {
-        const meta = GUIDE_META[state.guidePage];
-        state.seenPages.add(state.guidePage);
+      function commitBaseGuidePage(pageNum) {
+        const meta = GUIDE_META[pageNum];
         guidePageImg.src = meta.src;
         guidePageImg.alt = meta.alt;
+        renderedGuidePage = pageNum;
+      }
+
+      function renderGuidePage(options = {}) {
+        const { instant = false } = options;
+        const targetPage = state.guidePage;
+        const prevPage = renderedGuidePage;
+        const meta = GUIDE_META[targetPage];
+        const isNewlySeen = !state.seenPages.has(targetPage);
+        state.seenPages.add(targetPage);
+
+        // Interrupção limpa caso o usuário clique rápido ou use ←/→ em sequência
+        flipToken += 1;
+        const token = flipToken;
+        if (activeFlipAnims.length > 0) {
+          cancelAnims(activeFlipAnims);
+          commitBaseGuidePage(prevPage);
+        }
+        folioFlipLeaf.hidden = true;
+        folioUnderShadow.style.opacity = '0';
+
+        // Atualiza bordas físicas, controles e estado das miniaturas imediatamente
+        guideFolio.dataset.page = String(targetPage);
+        const pageLabelChanged = viewerPageLabel.textContent !== meta.label;
         viewerPageLabel.textContent = meta.label;
-        guidePrevBtn.disabled = state.guidePage <= 1;
-        guideNextBtn.disabled = state.guidePage >= 3;
+        if (pageLabelChanged && !instant && !prefersReducedMotion.matches && typeof viewerPageLabel.animate === 'function') {
+          const dy = targetPage > prevPage ? 6 : -6;
+          viewerPageLabel.animate(
+            [
+              { opacity: 0.35, transform: `translateY(${dy}px)` },
+              { opacity: 1, transform: 'translateY(0)' }
+            ],
+            { duration: 200, easing: EASE_ENTER }
+          );
+        }
+        guidePrevBtn.disabled = targetPage <= 1;
+        guideNextBtn.disabled = targetPage >= 3;
+        folioPrevHit.hidden = targetPage <= 1;
+        folioNextHit.hidden = targetPage >= 3;
 
         thumbButtons.forEach((btn) => {
           const p = Number(btn.dataset.guidePage);
-          if (p === state.guidePage) {
+          if (p === targetPage) {
             btn.setAttribute('aria-current', 'page');
           } else {
             btn.removeAttribute('aria-current');
           }
           const badge = btn.querySelector(`[data-seen-badge="${p}"]`);
-          if (badge) badge.hidden = !state.seenPages.has(p);
+          if (badge) {
+            badge.hidden = !state.seenPages.has(p);
+            if (p === targetPage && isNewlySeen && !instant) {
+              popElement(badge, 1.32);
+            }
+          }
         });
 
-        if (state.guidePage < 3) {
+        const wasReady = primaryGuideBtn.classList.contains('is-ready');
+        if (targetPage < 3) {
           primaryGuideBtn.classList.remove('is-ready');
-          primaryGuideBtn.querySelector('span').textContent = `Próxima página (${state.guidePage + 1}/3)`;
-          guideFootNote.textContent = `Página ${state.guidePage} de 3 · Folheie até a página 3 ou clique ao lado para ir direto ao curso.`;
+          primaryGuideBtn.querySelector('span').textContent = `Próxima página (${targetPage + 1}/3)`;
+          guideFootNote.textContent = `Página ${targetPage} de 3 · Folheie até a página 3 ou clique ao lado para ir direto ao curso.`;
         } else {
           primaryGuideBtn.classList.add('is-ready');
           primaryGuideBtn.querySelector('span').textContent = state.guideOpenedFromMoodle
-            ? 'Concluir leitura e voltar ao Encontro 1'
-            : 'Confirmar leitura e entrar no Encontro 1';
+            ? 'Concluir leitura e voltar'
+            : 'Confirmar e entrar no Encontro 1';
           guideFootNote.textContent = 'Você conferiu as orientações completas do Guia do Cursista. Tudo pronto para iniciar!';
+          if (!wasReady && !instant && !prefersReducedMotion.matches && typeof primaryGuideBtn.animate === 'function') {
+            primaryGuideBtn.animate(
+              [
+                { transform: 'scale(0.97)' },
+                { transform: 'scale(1.035)', offset: 0.45 },
+                { transform: 'scale(1)' }
+              ],
+              { duration: 300, easing: EASE_POP }
+            );
+          }
+        }
+
+        // Caso imediato ou mesma página
+        if (instant || targetPage === prevPage || typeof folioFlipLeaf.animate !== 'function') {
+          commitBaseGuidePage(targetPage);
+          return;
+        }
+
+        const direction = targetPage > prevPage ? 1 : -1;
+
+        // Movimento reduzido: apenas crossfade gentil de opacidade
+        if (prefersReducedMotion.matches) {
+          commitBaseGuidePage(targetPage);
+          const fadeAnim = guidePageImg.animate(
+            [{ opacity: 0.45 }, { opacity: 1 }],
+            { duration: 160, easing: 'ease-out' }
+          );
+          activeFlipAnims.push(fadeAnim);
+          return;
+        }
+
+        // Smartphone nativo ou modo ampliado: deslize direcional limpo da folha
+        if (isNativeMobileMQ.matches || state.guideZoomed) {
+          commitBaseGuidePage(targetPage);
+          const slideX = direction >= 0 ? 30 : -30;
+          const slideAnim = guidePageImg.animate(
+            [
+              { opacity: 0.35, transform: `translateX(${slideX}px)` },
+              { opacity: 1, transform: 'translateX(0)' }
+            ],
+            { duration: 250, easing: EASE_ENTER }
+          );
+          activeFlipAnims.push(slideAnim);
+          return;
+        }
+
+        // PC: física de papel frente-e-verso 3D na lombada esquerda (Arc + Follow-through + Shadow)
+        if (direction > 0) {
+          // Folheando para frente: página atual dobra, passa pelo ápice revelando o verso e assenta na pilha esquerda
+          const turningSrc = GUIDE_META[prevPage].src;
+          folioFlipImg.src = turningSrc;
+          if (folioFlipBackImg) folioFlipBackImg.src = turningSrc;
+          commitBaseGuidePage(targetPage);
+          folioFlipLeaf.hidden = false;
+
+          const leafAnim = folioFlipLeaf.animate(
+            [
+              { transform: 'rotateY(0deg) translateZ(1px)', opacity: 1 },
+              { transform: 'rotateY(-46deg) skewY(-1.4deg) translateZ(16px)', opacity: 1, offset: 0.32 },
+              { transform: 'rotateY(-92deg) skewY(-0.6deg) translateZ(20px)', opacity: 1, offset: 0.58 },
+              { transform: 'rotateY(-148deg) skewY(0.8deg) translateZ(8px)', opacity: 0.88, offset: 0.84 },
+              { transform: 'rotateY(-172deg) translateZ(0px)', opacity: 0 }
+            ],
+            { duration: 520, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          const sheenAnim = folioFlipSheen.animate(
+            [
+              { opacity: 0, transform: 'translateX(38%)' },
+              { opacity: 0.9, transform: 'translateX(2%)', offset: 0.42 },
+              { opacity: 0.25, transform: 'translateX(-34%)' }
+            ],
+            { duration: 520, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          const shadowAnim = folioUnderShadow.animate(
+            [
+              { opacity: 0.46, transform: 'scaleX(1)' },
+              { opacity: 0.28, transform: 'scaleX(0.62)', offset: 0.48 },
+              { opacity: 0, transform: 'scaleX(0.06)' }
+            ],
+            { duration: 520, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          activeFlipAnims.push(leafAnim, sheenAnim, shadowAnim);
+
+          leafAnim.finished.then(() => {
+            if (token !== flipToken) return;
+            folioFlipLeaf.hidden = true;
+            cancelAnims(activeFlipAnims);
+          }).catch(() => {});
+        } else {
+          // Folheando para trás: página anterior retorna da pilha esquerda (verso → frente) e pousa sobre a atual
+          const returningSrc = GUIDE_META[targetPage].src;
+          folioFlipImg.src = returningSrc;
+          if (folioFlipBackImg) folioFlipBackImg.src = returningSrc;
+          renderedGuidePage = targetPage;
+          folioFlipLeaf.hidden = false;
+
+          const leafAnim = folioFlipLeaf.animate(
+            [
+              { transform: 'rotateY(-168deg) translateZ(0px)', opacity: 0 },
+              { transform: 'rotateY(-136deg) skewY(0.9deg) translateZ(10px)', opacity: 0.92, offset: 0.22 },
+              { transform: 'rotateY(-84deg) skewY(-0.6deg) translateZ(20px)', opacity: 1, offset: 0.48 },
+              { transform: 'rotateY(-28deg) skewY(-1.1deg) translateZ(12px)', opacity: 1, offset: 0.76 },
+              { transform: 'rotateY(0deg) translateZ(1px)', opacity: 1 }
+            ],
+            { duration: 490, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          const sheenAnim = folioFlipSheen.animate(
+            [
+              { opacity: 0.28, transform: 'translateX(-34%)' },
+              { opacity: 0.88, transform: 'translateX(4%)', offset: 0.56 },
+              { opacity: 0, transform: 'translateX(38%)' }
+            ],
+            { duration: 490, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          const shadowAnim = folioUnderShadow.animate(
+            [
+              { opacity: 0, transform: 'scaleX(0.06)' },
+              { opacity: 0.26, transform: 'scaleX(0.58)', offset: 0.52 },
+              { opacity: 0.42, transform: 'scaleX(1)' }
+            ],
+            { duration: 490, easing: EASE_FOLIO, fill: 'forwards' }
+          );
+
+          activeFlipAnims.push(leafAnim, sheenAnim, shadowAnim);
+
+          leafAnim.finished.then(() => {
+            if (token !== flipToken) return;
+            commitBaseGuidePage(targetPage);
+            folioFlipLeaf.hidden = true;
+            cancelAnims(activeFlipAnims);
+          }).catch(() => {});
         }
       }
 
-      function openGuideDialog(fromMoodle = false) {
+      function openGuideDialog(fromMoodle = false, triggerEl = null) {
         state.guideOpenedFromMoodle = fromMoodle;
+        state.lastGuideTrigger = triggerEl || document.activeElement;
+        guideDialog.removeAttribute('data-closing');
+
         guideModeBadge.textContent = fromMoodle
-          ? 'Material de apoio · Guia oficial em PDF'
+          ? 'Material de apoio · Guia oficial'
           : 'Antes de começar · Onboarding obrigatório';
-        skipGuideBtn.textContent = fromMoodle ? 'Fechar guia' : 'Ir direto para o Encontro 1';
-        renderGuidePage();
+        skipGuideBtn.textContent = fromMoodle ? 'Fechar' : 'Ir direto';
+        renderGuidePage({ instant: true });
+
         if (!guideDialog.open) {
           guideDialog.showModal();
+          if (!prefersReducedMotion.matches && !isNativeMobileMQ.matches && typeof guideFolio.animate === 'function') {
+            guideFolio.animate(
+              [
+                { opacity: 0.5, transform: 'translateY(12px) scale(0.98)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)' }
+              ],
+              { duration: 320, delay: 50, easing: EASE_ENTER, fill: 'backwards' }
+            );
+          }
+          requestAnimationFrame(() => primaryGuideBtn.focus({ preventScroll: true }));
         }
       }
 
-      function closeGuideToMoodle() {
-        if (guideDialog.open) {
-          guideDialog.close('confirmed');
-        }
+      async function closeGuideToMoodle() {
+        const wasFromMoodle = state.guideOpenedFromMoodle;
+        await closeGuideAnimated('confirmed');
         state.step = 4;
         state.highestStep = Math.max(state.highestStep, 4);
-        updateStepperUI();
+        updateStepperUI(false);
+
+        if (!prefersReducedMotion.matches && !isNativeMobileMQ.matches && typeof desktopDevice.animate === 'function') {
+          desktopDevice.animate(
+            [
+              { transform: 'scale(0.986)' },
+              { transform: 'scale(1)' }
+            ],
+            { duration: 280, easing: EASE_ENTER }
+          );
+        }
+
+        const returnTarget = wasFromMoodle && state.lastGuideTrigger && document.contains(state.lastGuideTrigger) && !state.lastGuideTrigger.hidden
+          ? state.lastGuideTrigger
+          : (isNativeMobileMQ.matches ? reopenGuideMobileBtn : reopenGuideTopBtn);
+        if (returnTarget && typeof returnTarget.focus === 'function') {
+          returnTarget.focus({ preventScroll: true });
+        }
+      }
+
+      function resetLoginButton() {
+        window.clearTimeout(loginSubmitTimer);
+        accessCourseBtn.disabled = false;
+        accessCourseBtn.classList.remove('is-loading');
+        const label = accessCourseBtn.querySelector('.btn-submit-label');
+        if (label) label.textContent = 'Acessar o curso';
+      }
+
+      // Context switch Mobile ↔ Desktop com saída acelerada (ease-exit), halo ambiente e entrada desacelerada (ease-enter)
+      function transitionDeviceShell(fromEl, toEl, instant = false, onRevealed = null) {
+        cancelAnims(activeDeviceAnims);
+        const token = navToken;
+
+        if (instant || !fromEl || fromEl.hidden || typeof fromEl.animate !== 'function') {
+          if (fromEl) fromEl.hidden = true;
+          toEl.hidden = false;
+          if (!instant && typeof toEl.animate === 'function') {
+            const enterAnim = toEl.animate(
+              prefersReducedMotion.matches
+                ? [{ opacity: 0 }, { opacity: 1 }]
+                : [{ opacity: 0, transform: 'translateY(16px) scale(0.955)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+              { duration: prefersReducedMotion.matches ? 140 : 360, easing: EASE_ENTER }
+            );
+            activeDeviceAnims.push(enterAnim);
+          }
+          if (typeof onRevealed === 'function') onRevealed();
+          return;
+        }
+
+        const reduced = prefersReducedMotion.matches;
+        triggerStageAmbientPulse();
+
+        const exitAnim = fromEl.animate(
+          reduced
+            ? [{ opacity: 1 }, { opacity: 0 }]
+            : [{ opacity: 1, transform: 'translateY(0) scale(1)' }, { opacity: 0, transform: 'translateY(-10px) scale(0.94)' }],
+          { duration: reduced ? 120 : 190, easing: EASE_EXIT, fill: 'forwards' }
+        );
+        activeDeviceAnims.push(exitAnim);
+
+        exitAnim.finished.then(() => {
+          if (token !== navToken) return;
+          fromEl.hidden = true;
+          try { exitAnim.cancel(); } catch (_) {}
+          toEl.hidden = false;
+
+          const enterAnim = toEl.animate(
+            reduced
+              ? [{ opacity: 0 }, { opacity: 1 }]
+              : [{ opacity: 0, transform: 'translateY(18px) scale(0.955)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+            { duration: reduced ? 140 : 380, easing: EASE_ENTER }
+          );
+          activeDeviceAnims.push(enterAnim);
+
+          // Follow-through sutil na barra do navegador desktop
+          if (!reduced && toEl === desktopDevice && browserChrome && typeof browserChrome.animate === 'function') {
+            const chromeAnim = browserChrome.animate(
+              [{ opacity: 0.65, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+              { duration: 280, delay: 40, easing: EASE_ENTER, fill: 'backwards' }
+            );
+            activeDeviceAnims.push(chromeAnim);
+          }
+
+          if (typeof onRevealed === 'function') onRevealed();
+        }).catch(() => {});
       }
 
       function goToStep(targetStep, options = {}) {
-        const { animateHandoff = false } = options;
+        const { instant = false, notifyHandoff = false } = options;
         const step = Number(targetStep);
+        const prevStep = state.step;
+        const direction = step >= prevStep ? 1 : -1;
+
+        navToken += 1;
+        const token = navToken;
+        window.clearTimeout(guideOpenDelayTimer);
+        resetLoginButton();
 
         if (step <= 2) {
           if (guideDialog.open) guideDialog.close('nav');
-          desktopDevice.hidden = true;
-          mobileDevice.hidden = false;
-          stepInstagram.hidden = step !== 1;
-          stepLogin.hidden = step !== 2;
+          const comingFromDesktop = !desktopDevice.hidden;
+          const incomingPhoneView = step === 1 ? stepInstagram : stepLogin;
+          const outgoingPhoneView = step === 1 ? stepLogin : stepInstagram;
+
           phoneStatusBar.classList.toggle('is-light', step === 2);
           phoneHomeBar.classList.toggle('is-light', step === 2);
           state.step = step;
           state.highestStep = Math.max(state.highestStep, step);
-          if (step === 1) renderIgSubView();
-          updateStepperUI();
+
+          if (comingFromDesktop) {
+            stepInstagram.hidden = step !== 1;
+            stepLogin.hidden = step !== 2;
+            if (step === 1) {
+              renderIgSubView(direction, true);
+              scheduleCtaOneShotSheen();
+            } else {
+              animateLoginArrival(instant);
+            }
+            transitionDeviceShell(desktopDevice, mobileDevice, instant);
+          } else {
+            desktopDevice.hidden = true;
+            mobileDevice.hidden = false;
+            if (step !== prevStep && !outgoingPhoneView.hidden) {
+              transitionPhoneViews(outgoingPhoneView, incomingPhoneView, direction, instant);
+            } else {
+              stepInstagram.hidden = step !== 1;
+              stepLogin.hidden = step !== 2;
+            }
+            if (step === 1) {
+              renderIgSubView(direction, true);
+              scheduleCtaOneShotSheen();
+            } else {
+              animateLoginArrival(instant);
+            }
+          }
+
+          updateStepperUI(instant);
           return;
         }
 
-        const enterDesktop = () => {
-          mobileDevice.hidden = true;
-          desktopDevice.hidden = false;
-          state.step = step;
-          state.highestStep = Math.max(state.highestStep, step);
-          updateStepperUI();
+        const comingFromMobile = !mobileDevice.hidden;
+        state.step = step;
+        state.highestStep = Math.max(state.highestStep, step);
+        updateStepperUI(instant);
+
+        const handleDesktopStep = () => {
+          if (token !== navToken) return;
           if (step === 3) {
             state.guidePage = 1;
-            openGuideDialog(false);
+            const shouldDelayModal = comingFromMobile && !instant && !prefersReducedMotion.matches && !isNativeMobileMQ.matches;
+            if (shouldDelayModal) {
+              guideOpenDelayTimer = window.setTimeout(() => {
+                if (token !== navToken || state.step !== 3) return;
+                openGuideDialog(false, null);
+              }, 230);
+            } else {
+              openGuideDialog(false, null);
+            }
           } else if (guideDialog.open) {
-            guideDialog.close('nav');
+            closeGuideAnimated('nav');
           }
         };
 
-        if (animateHandoff && !prefersReducedMotion.matches) {
-          handoffOverlay.hidden = false;
-          window.setTimeout(() => {
-            handoffOverlay.hidden = true;
-            enterDesktop();
-          }, 520);
+        if (comingFromMobile) {
+          transitionDeviceShell(mobileDevice, desktopDevice, instant, () => {
+            if (notifyHandoff) showModeToast();
+            handleDesktopStep();
+          });
         } else {
-          enterDesktop();
+          mobileDevice.hidden = true;
+          desktopDevice.hidden = false;
+          handleDesktopStep();
         }
       }
 
-      // Guard mandatory modal against accidental Escape on initial onboarding (Modern Web Guidance)
+      // Guard mandatory modal against accidental Escape on initial onboarding (with firm corporate shake)
       guideDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
         if (!state.guideOpenedFromMoodle) {
-          event.preventDefault();
-          guideFootNote.textContent = 'Para entrar no curso, clique em "Confirmar leitura" ou "Ir direto para o Encontro 1".';
+          guideFootNote.textContent = 'Para entrar no curso, clique em "Confirmar e entrar no Encontro 1" ou "Ir direto".';
+          shakeElement(guideFootActions || primaryGuideBtn);
           primaryGuideBtn.focus();
+        } else {
+          closeGuideToMoodle();
         }
       });
 
@@ -2592,20 +4207,58 @@
         guideDialog.returnValue = '';
       });
 
+      // Keyboard navigation (←/→ folheia o Guia com animação interruptível; 1–4 navega etapas)
+      document.addEventListener('keydown', (event) => {
+        const tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (guideDialog.open) {
+          if (event.key === 'ArrowRight' && state.guidePage < 3) {
+            event.preventDefault();
+            state.guidePage += 1;
+            renderGuidePage();
+          } else if (event.key === 'ArrowLeft' && state.guidePage > 1) {
+            event.preventDefault();
+            state.guidePage -= 1;
+            renderGuidePage();
+          }
+          return;
+        }
+
+        if (!event.metaKey && !event.ctrlKey && !event.altKey && ['1', '2', '3', '4'].includes(event.key)) {
+          event.preventDefault();
+          const target = Number(event.key);
+          const wasMobile = state.step <= 2;
+          goToStep(target, { notifyHandoff: wasMobile && target >= 3 });
+        }
+      });
+
       // Presenter controls
       stepButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = Number(btn.dataset.goStep);
           const wasMobile = state.step <= 2;
-          goToStep(target, { animateHandoff: wasMobile && target === 3 });
+          goToStep(target, { notifyHandoff: wasMobile && target >= 3 });
         });
       });
 
-      document.getElementById('restartBtn').addEventListener('click', () => {
+      const restartBtn = document.getElementById('restartBtn');
+      restartBtn.addEventListener('click', () => {
+        const icon = restartBtn.querySelector('.od-icon');
+        if (icon && !prefersReducedMotion.matches && typeof icon.animate === 'function') {
+          icon.animate(
+            [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-180deg)' }],
+            { duration: 320, easing: EASE_ENTER }
+          );
+        }
         state.igSubView = 'post';
         state.guidePage = 1;
         state.seenPages = new Set([1]);
         state.highestStep = 1;
+        state.guideZoomed = false;
+        guideViewer.classList.remove('is-zoomed');
+        guideZoomBtn.setAttribute('aria-pressed', 'false');
+        guideZoomBtn.textContent = 'Ampliar';
         goToStep(1);
       });
 
@@ -2613,23 +4266,23 @@
       document.getElementById('saibaMaisBtn').addEventListener('click', () => goToStep(2));
       document.getElementById('openProfileFromAuthor').addEventListener('click', () => {
         state.igSubView = 'profile';
-        renderIgSubView();
+        renderIgSubView(1);
       });
       document.getElementById('openProfileFromBack').addEventListener('click', () => {
         state.igSubView = 'profile';
-        renderIgSubView();
+        renderIgSubView(1);
       });
       document.getElementById('backToPostBtn').addEventListener('click', () => {
         state.igSubView = 'post';
-        renderIgSubView();
+        renderIgSubView(-1);
       });
       document.getElementById('profileGoPostBtn').addEventListener('click', () => {
         state.igSubView = 'post';
-        renderIgSubView();
+        renderIgSubView(-1);
       });
       document.getElementById('gridLatestPostBtn').addEventListener('click', () => {
         state.igSubView = 'post';
-        renderIgSubView();
+        renderIgSubView(-1);
       });
       document.getElementById('profileGoLoginBtn').addEventListener('click', () => goToStep(2));
       document.getElementById('profileBioLink').addEventListener('click', (e) => {
@@ -2646,22 +4299,48 @@
 
       const igLikeBtn = document.getElementById('igLikeBtn');
       const igLikeCount = document.getElementById('igLikeCount');
-      igLikeBtn.addEventListener('click', () => {
-        state.liked = !state.liked;
+      function setLikedState(nextLiked, animateBurst = false) {
+        state.liked = nextLiked;
         igLikeBtn.classList.toggle('is-liked', state.liked);
         igLikeBtn.setAttribute('aria-pressed', String(state.liked));
+        const svgEl = igLikeBtn.querySelector('svg');
         const svgPath = igLikeBtn.querySelector('path');
         svgPath.setAttribute('fill', state.liked ? 'currentColor' : 'none');
         igLikeCount.textContent = String(state.liked ? 143 : 142);
+        if (state.liked) popElement(svgEl, 1.3);
+
+        if (animateBurst && igHeartBurst && !prefersReducedMotion.matches && typeof igHeartBurst.animate === 'function') {
+          igHeartBurst.animate(
+            [
+              { opacity: 0, transform: 'scale(0.45)' },
+              { opacity: 0.96, transform: 'scale(1.14)', offset: 0.34 },
+              { opacity: 0.96, transform: 'scale(1)', offset: 0.68 },
+              { opacity: 0, transform: 'scale(0.9)' }
+            ],
+            { duration: 560, easing: EASE_POP }
+          );
+        }
+      }
+
+      igLikeBtn.addEventListener('click', () => {
+        setLikedState(!state.liked, false);
       });
+
+      if (igMediaWrap) {
+        igMediaWrap.addEventListener('dblclick', () => {
+          setLikedState(true, true);
+        });
+      }
 
       const igSaveBtn = document.getElementById('igSaveBtn');
       igSaveBtn.addEventListener('click', () => {
         state.saved = !state.saved;
         igSaveBtn.classList.toggle('is-saved', state.saved);
         igSaveBtn.setAttribute('aria-pressed', String(state.saved));
+        const svgEl = igSaveBtn.querySelector('svg');
         const svgPath = igSaveBtn.querySelector('path');
         svgPath.setAttribute('fill', state.saved ? 'currentColor' : 'none');
+        if (state.saved) popElement(svgEl, 1.24);
       });
 
       const igMoreCaptionBtn = document.getElementById('igMoreCaptionBtn');
@@ -2677,25 +4356,35 @@
         }
       });
 
-      // Login interactions (Mobile → Desktop transition!)
+      // Login interactions (Setup → Action → Resolution)
       document.getElementById('backToInstagramBtn').addEventListener('click', () => goToStep(1));
       document.getElementById('loginForm').addEventListener('submit', (event) => {
         event.preventDefault();
-        goToStep(3, { animateHandoff: true });
+        if (accessCourseBtn.disabled) return;
+        if (prefersReducedMotion.matches) {
+          goToStep(3, { notifyHandoff: true });
+          return;
+        }
+        accessCourseBtn.disabled = true;
+        accessCourseBtn.classList.add('is-loading');
+        const label = accessCourseBtn.querySelector('.btn-submit-label');
+        if (label) label.textContent = 'Entrando na UniConab…';
+        loginSubmitTimer = window.setTimeout(() => {
+          goToStep(3, { notifyHandoff: true });
+        }, 230);
       });
 
-      // Desktop browser & Moodle postMessage integration
-      document.getElementById('reopenGuideTopBtn').addEventListener('click', () => {
-        openGuideDialog(true);
-      });
+      // Reopen Guide triggers (Desktop browser chrome + Mobile presenter bar + Moodle postMessage)
+      reopenGuideTopBtn.addEventListener('click', () => openGuideDialog(true, reopenGuideTopBtn));
+      reopenGuideMobileBtn.addEventListener('click', () => openGuideDialog(true, reopenGuideMobileBtn));
 
       window.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'uniconab:open-guide') {
-          openGuideDialog(true);
+          openGuideDialog(true, isNativeMobileMQ.matches ? reopenGuideMobileBtn : reopenGuideTopBtn);
         }
       });
 
-      // Guide viewer controls
+      // Guide viewer controls (miniaturas, botões, bordas clicáveis da folha e gesto touch)
       thumbButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.guidePage = Number(btn.dataset.guidePage);
@@ -2703,25 +4392,61 @@
         });
       });
 
-      guidePrevBtn.addEventListener('click', () => {
+      const goPrevGuidePage = () => {
         if (state.guidePage > 1) {
           state.guidePage -= 1;
           renderGuidePage();
         }
-      });
+      };
 
-      guideNextBtn.addEventListener('click', () => {
+      const goNextGuidePage = () => {
         if (state.guidePage < 3) {
           state.guidePage += 1;
           renderGuidePage();
         }
-      });
+      };
+
+      guidePrevBtn.addEventListener('click', goPrevGuidePage);
+      guideNextBtn.addEventListener('click', goNextGuidePage);
+      folioPrevHit.addEventListener('click', goPrevGuidePage);
+      folioNextHit.addEventListener('click', goNextGuidePage);
+
+      // Gesto horizontal touch no smartphone para passar páginas do Guia
+      let touchStartX = null;
+      let touchStartY = null;
+      guideFolio.addEventListener('touchstart', (e) => {
+        if (state.guideZoomed || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      guideFolio.addEventListener('touchend', (e) => {
+        if (touchStartX === null || touchStartY === null || state.guideZoomed) return;
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) goNextGuidePage();
+          else goPrevGuidePage();
+        }
+      }, { passive: true });
 
       guideZoomBtn.addEventListener('click', () => {
         state.guideZoomed = !state.guideZoomed;
-        guidePageImg.classList.toggle('is-zoomed', state.guideZoomed);
+        guideViewer.classList.toggle('is-zoomed', state.guideZoomed);
         guideZoomBtn.setAttribute('aria-pressed', String(state.guideZoomed));
         guideZoomBtn.textContent = state.guideZoomed ? 'Ajustar' : 'Ampliar';
+        if (!prefersReducedMotion.matches && typeof guideFolio.animate === 'function') {
+          guideFolio.animate(
+            [
+              { opacity: 0.72, transform: state.guideZoomed ? 'scale(0.95)' : 'scale(1.03)' },
+              { opacity: 1, transform: 'scale(1)' }
+            ],
+            { duration: 220, easing: EASE_ENTER }
+          );
+        }
       });
 
       primaryGuideBtn.addEventListener('click', () => {
@@ -2737,16 +4462,30 @@
         closeGuideToMoodle();
       });
 
-      // Support URL params (?etapa=1..4 & ?capture=1 for clean portfolio screenshots)
+      // Keep segmented indicator and responsive copy synced on resize / orientation change
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => positionStepIndicator(true));
+        ro.observe(journeyNav);
+      } else {
+        window.addEventListener('resize', () => positionStepIndicator(true));
+      }
+
+      if (typeof isNativeMobileMQ.addEventListener === 'function') {
+        isNativeMobileMQ.addEventListener('change', syncResponsiveCopy);
+      }
+
+      // Init URL params (?etapa=1..4 & ?capture=1)
       const params = new URLSearchParams(window.location.search);
       if (params.get('capture') === '1') {
         document.body.classList.add('capture-mode');
       }
+      syncResponsiveCopy();
       const initialStep = Number(params.get('etapa'));
       if (initialStep >= 1 && initialStep <= 4) {
-        goToStep(initialStep, { animateHandoff: false });
+        goToStep(initialStep, { instant: true });
       } else {
-        updateStepperUI();
+        updateStepperUI(true);
+        scheduleCtaOneShotSheen();
       }
     })();
   </script>
